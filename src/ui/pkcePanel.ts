@@ -87,6 +87,7 @@ export function renderPkcePanel(root: HTMLElement): void {
       success: 'id.example issues tokens for Alice to the malicious app.',
       notShown: 'Attacks on the provider or on TLS; a malicious app that can read the real app’s memory defeats any client-side secret.',
     }),
+    note('info', 'RFC 6749 §4.1.2: a provider must refuse a code used twice and should revoke the tokens already issued from it. id.example here refuses the real app’s second use but does not revoke, so the malicious app keeps Alice’s tokens. A provider that revokes would cut them off when the real app’s redemption arrives — after the malicious app may already have used them.'),
     h('h3', { id: 'pk-dg-title' }, 'Downgrade: remove the challenge'),
     h('p', {}, 'PKCE only binds a code that has a challenge. An attacker who builds the link Alice follows can start a login of his own, copy its request and delete code_challenge. Alice’s code then carries no challenge, and he finishes his own login with it — the app redeems it with his verifier, and his own state and nonce match his own session. Only the provider can notice: a verifier arrived for a code that never had a challenge.'),
     h('div', { class: 'controls' }, control('pk-provider', 'id.example’s rule', selectWrap(provider))),

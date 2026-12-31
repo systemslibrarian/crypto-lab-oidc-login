@@ -2,7 +2,7 @@ import { challengeFor } from '../oidc/pkce';
 import { decodeJws } from '../oidc/jws';
 import { honestLogin } from '../oidc/scenarios';
 import { ALICE } from '../oidc/world';
-import { h, panelIntro, verdict } from './dom';
+import { h, note, panelIntro, verdict } from './dom';
 import { checkList, messageList } from './messages';
 import { sequenceView } from './sequence';
 
@@ -62,5 +62,7 @@ export function renderFlowPanel(root: HTMLElement): void {
     ),
     h('div', { class: 'action-row' }, run),
     out,
+    note('info', 'After the callback, a real client deletes this login’s state, nonce and verifier from the browser’s session, finished or failed, so the same response cannot be replayed into it. Each run here starts from a fresh session instead, so that clean-up is not shown.'),
+    note('info', 'Identity is not authorization. The access token here names only a user; a real one also carries scopes, and the API must check that they cover each request. Neither scopes nor provider discovery and key rotation (JWKS) are modelled.'),
   );
 }
