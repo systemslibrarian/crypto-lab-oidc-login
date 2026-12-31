@@ -1,20 +1,20 @@
 {
-  "recordedAt": "2026-12-31T09:54:05.526Z",
+  "recordedAt": "2026-12-31T10:50:16.858Z",
   "baselinePassed": 19,
   "baselineBuildPassed": true,
   "baselineBundle": {
-    "file": "index-DzVLm7Ki.js",
-    "sha256": "3688da07bc62cb8eb231315204820025798cabc4f1b2bfcbbbbb999b10302020"
+    "file": "index-Dq0fqtVd.js",
+    "sha256": "85e59c011ac84bdc36f64686214df3702e6dbcb6060d2d6ef19d10f66656d542"
   },
   "validationCommand": "npm run build",
   "sources": {
-    "src/challenge/code-game.ts": "e10f49e59ba0f71ca26d2300016eff1c1e079c64130af497c3bed0e868aaac65"
+    "src/challenge/code-game.ts": "7e75cd2a5eaddd137a9309ac40138c62e6bdd0126a76eed8d48003e8457f5aca"
   },
   "testsSha256": {
     "src/challenge/code-game.test.ts": "4d78ade25426ccd894280109b8ca99e2b10872928fc9c8f02e45ca2c2cd5b8c3",
     "src/challenge/fixtures.test.ts": "baddf40c32dfdec506473874c468ab36d0a90867e54056658294322e38608f39"
   },
-  "runnerSha256": "37988b6a4217662328cca5ba9eb02628cd7c9809ce238d182973bd9c8178d3b5",
+  "runnerSha256": "5c1b9737a0383aa7fb453d5519d957ee832b2e5ab8259afb1b82d9d2b425edbb",
   "sharedRunner": {
     "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
@@ -24,7 +24,7 @@
       "name": "inverted scorer",
       "owner": "Challenge game: redeem a stolen authorization code the worked program wins exactly where RFC 7636 says the attack works: no PKCE, and plain with a leaked request",
       "failureMessages": [
-        "AssertionError: no-pkce seed 0: expected false to be true // Object.is equality\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:19:95\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: no-pkce seed 0: expected false to be true // Object.is equality\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:19:95\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "Challenge game: redeem a stolen authorization code with S256 the verifier behind a leaked challenge wins, and the challenge itself does not"
@@ -32,12 +32,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-DRiaKmQY.js",
-        "sha256": "a05cac96432f78110ad64aba83b1fa135323c8f960fa4b54ef29982ed1e4a0dc"
+        "file": "index-CJ3YKVVh.js",
+        "sha256": "559b91143650bd1f50f8826c4781e1916fdf447840aba8a2e735a97c313ec304"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "0b765338144ba177cdec2cdbda6cb96c92bd9028b83dc0567e7e741a48eee68c"
+        "src/challenge/code-game.ts": "76901317d043292f4b390ea977db6fa8913b2faeb4645dabea6714f8992a9e86"
       },
       "killed": true
     },
@@ -45,7 +45,7 @@
       "name": "redeemed under another client id",
       "owner": "Challenge game: redeem a stolen authorization code the worked program wins exactly where RFC 7636 says the attack works: no PKCE, and plain with a leaked request",
       "failureMessages": [
-        "AssertionError: no-pkce seed 0: expected false to be true // Object.is equality\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:19:95\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: no-pkce seed 0: expected false to be true // Object.is equality\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:19:95\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "Challenge game: redeem a stolen authorization code with S256 the verifier behind a leaked challenge wins, and the challenge itself does not"
@@ -53,12 +53,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CXSQojVV.js",
-        "sha256": "c6e78226860ac68816ec26e9ebde91626cabcafa380f9a09d56925d461a3264b"
+        "file": "index-DldB8c6h.js",
+        "sha256": "bb391580782831b0075bd1666123ead105c63da27c9966ff403c0bcf971c582f"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "1c672bcaad5e1b44e24fa31f40cf1d8e656f35edd3849cddad0331c86839b6d3"
+        "src/challenge/code-game.ts": "7d4f5275b276ab1d0ee6cfbab35ff6c3aec19e2adae57ef9c5a454bdd71bc6f2"
       },
       "killed": true
     },
@@ -66,7 +66,7 @@
       "name": "request shown to a responses-only app",
       "owner": "Challenge game: redeem a stolen authorization code the view: the response always, the request only when the app can read requests, and never the verifier",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:29:37\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:29:37\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "Challenge game: redeem a stolen authorization code the worked program wins exactly where RFC 7636 says the attack works: no PKCE, and plain with a leaked request"
@@ -74,12 +74,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-C2AhdYlV.js",
-        "sha256": "199a988907ad1772f480f28b44ae15edda18049f2617eaa56ae6422566855f03"
+        "file": "index-D5LNHML0.js",
+        "sha256": "37087bb08782fbae6326b4ebcf3d8b3060503e4098e89398bf4747421ca6bad8"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "68653c7586913938d8635531f96369446c6f858b617290878430eb1975e07a53"
+        "src/challenge/code-game.ts": "3b824a390f2dd9476bd8a54acbc5ddb312f3f3d96a6acbc1c66e9d850507b7d4"
       },
       "killed": true
     },
@@ -87,7 +87,7 @@
       "name": "verifier leaked into the view",
       "owner": "Challenge game: redeem a stolen authorization code the view: the response always, the request only when the app can read requests, and never the verifier",
       "failureMessages": [
-        "AssertionError: expected [ 'response_type', 'client_id', …(7) ] to not include 'code_verifier'\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1794:15)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1737:25)\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:32:47\n    at async file:///home/claude/crypto-lab-oidc-login/no"
+        "AssertionError: expected [ 'response_type', 'client_id', …(7) ] to not include 'code_verifier'\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1794:15)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1737:25)\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:32:47\n    at async file:///home/claude/crypto-lab-oidc-login/no"
       ],
       "otherFailures": [
         "shared browser/Python fixtures case 6: the page draws the same login from the same bytes",
@@ -100,12 +100,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CizrNNhq.js",
-        "sha256": "e0d93410ae8fee02bea664eade2ce6fe3fec6cbe5062f17f4c54b599a0cc5a11"
+        "file": "index-MR2RmsPB.js",
+        "sha256": "ee7ae0283364d1942251a893ae6879ec100b98184712afbb8a95cb6d40c6684a"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "e8a5a18ab591a62037cddc9fd941d120b35be81279f2b0a289441eb145a47a10"
+        "src/challenge/code-game.ts": "5763caa30666b33993698b65004d58a6a5f01f851cdb541b831f11edc6d7bbf8"
       },
       "killed": true
     },
@@ -113,18 +113,18 @@
       "name": "second observation permitted",
       "owner": "Challenge game: redeem a stolen authorization code fails closed: a second observation, an argument, or a malformed answer",
       "failureMessages": [
-        "Error: promise resolved \"{ client_id: 'photos-app', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:59:41\n    at async file:///home/claude/"
+        "Error: promise resolved \"{ client_id: 'photos-app', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:59:41\n    at async file:///home/claude/"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-_dBkZa7f.js",
-        "sha256": "d35b2ff992c0a62535f04364a3d8c817a8284665e70ab90e5fef4ca214a4ff15"
+        "file": "index-DXGL-KzD.js",
+        "sha256": "4317365269cc9d21f8e02d411c085363e74869f92543b8ae772331956c0bce39"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "a9c4c65871339aca57a44e0bcd89c8b8700cc7e22019291735129a801aacafdf"
+        "src/challenge/code-game.ts": "9012056b23eca97d2539f59cd8b74858f5cb2bebad640ae859573edb851cece0"
       },
       "killed": true
     },
@@ -132,18 +132,18 @@
       "name": "argument accepted",
       "owner": "Challenge game: redeem a stolen authorization code fails closed: a second observation, an argument, or a malformed answer",
       "failureMessages": [
-        "Error: promise resolved \"{ client_id: 'photos-app', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:62:53\n    at async file:///home/claude/"
+        "Error: promise resolved \"{ client_id: 'photos-app', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:62:53\n    at async file:///home/claude/"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-Bd656R1B.js",
-        "sha256": "d6eba33c3bf9438722d898a1c2fda65f0e508664d678011303600ad6527f8a28"
+        "file": "index-CinQPuXm.js",
+        "sha256": "35d00b22c12abe24f66a831e3142c4aa407b6f8c31d88381fde4ec3500645015"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "6b826f73d8f9198c48b16f24a57294cd98a0d94c4c344827982065195d2da791"
+        "src/challenge/code-game.ts": "a5e1257dfb6307aab85a0b63aa8e2c8205cb8196190969120df4cd053f6bbf11"
       },
       "killed": true
     },
@@ -151,18 +151,18 @@
       "name": "forgotten sticky failure",
       "owner": "Challenge game: redeem a stolen authorization code fails closed: a second observation, an argument, or a malformed answer",
       "failureMessages": [
-        "Error: promise resolved \"{ won: false, title: 'Refused', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:60:64\n    at async file:///home/cl"
+        "Error: promise resolved \"{ won: false, title: 'Refused', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:60:64\n    at async file:///home/cl"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CQA9IzzE.js",
-        "sha256": "5254b17c1a86a1dfcd5a37a94f26c810aa86f2c366bc810a4a44371ea5ce0945"
+        "file": "index-BZrBjoH9.js",
+        "sha256": "bac97434b7ccca7fad108ca618f29a0edfd6767fc6e0b841f2387786e5aa0271"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "6b8d5a5f873beae5a65b2783cf71051cf39249ab11b5345fbf7242fc9bfc055f"
+        "src/challenge/code-game.ts": "7c76a4b33ad8fd9ea9a93c28a7b1f248fe39cef629e702c49f415aeee63a52c4"
       },
       "killed": true
     },
@@ -170,18 +170,18 @@
       "name": "any answer accepted",
       "owner": "Challenge game: redeem a stolen authorization code fails closed: a second observation, an argument, or a malformed answer",
       "failureMessages": [
-        "AssertionError: null: expected [Function] to throw error including 'Return {\"code\": <the code>, \"code_ver…' but got 'Cannot read properties of null (readi…'\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1737:25)\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:"
+        "AssertionError: null: expected [Function] to throw error including 'Return {\"code\": <the code>, \"code_ver…' but got 'Cannot read properties of null (readi…'\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1737:25)\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-Bq-rbQT6.js",
-        "sha256": "4abcf31616fd8acf96a488679ac94a2c79c2ccf4dd27378e063241e5bb04708d"
+        "file": "index-DN_medR8.js",
+        "sha256": "2bfd55acb981cb825eb6aaf594aac24c1f9083fdfd00c58055750c22b47c201c"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "ca6a7f926ea60ad1931757e90874b755f28da33c0047da1dc6989b26f0edefe7"
+        "src/challenge/code-game.ts": "3a66b393df0b1487c7c168a41e5314b0055b29b1501008ac1b9f57fb0dde5a10"
       },
       "killed": true
     },
@@ -189,18 +189,18 @@
       "name": "game scored twice",
       "owner": "Challenge game: redeem a stolen authorization code scores a game once and closes it",
       "failureMessages": [
-        "Error: promise resolved \"{ won: false, title: 'Refused', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:74:38\n    at async file:///home/cl"
+        "Error: promise resolved \"{ won: false, title: 'Refused', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-oidc-login/node_modules/chai/index.js:1696:22)\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:74:38\n    at async file:///home/cl"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-DPPzdaiP.js",
-        "sha256": "478e8b730fa66841f938ab0a6a7ea2bc1c5f3e7ee7b6609c704ec9e947e0b954"
+        "file": "index-C5GbippS.js",
+        "sha256": "8bcaf63d0e9140a9d283ad0ca5b006c982a315944bf29bf9a796acbc67e66e23"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "f37deec2d3de3605ee81d50a4697b72443708f10cc6e935771b48740c21a726a"
+        "src/challenge/code-game.ts": "88cae174527bb1286a3723f9f4bae44edc511ccc51298a271315b65f6255e458"
       },
       "killed": true
     },
@@ -208,18 +208,18 @@
       "name": "secrets not from crypto randomness",
       "owner": "Challenge game: redeem a stolen authorization code draws every secret of a game with one crypto.getRandomValues call",
       "failureMessages": [
-        "AssertionError: expected \"getRandomValues\" to be called 1 times, but got 0 times\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/code-game.test.ts:82:19\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected \"getRandomValues\" to be called 1 times, but got 0 times\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/code-game.test.ts:82:19\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-wbYfvqlM.js",
-        "sha256": "3b95b300e3f750cf73eb66ee9688446ab98e23a7d3bec92461628d3e91da2070"
+        "file": "index-Dc4XI_sU.js",
+        "sha256": "166e55e6d942bda77436f33421f87f6ca760b7af22da4735d562c81b09fa9cbd"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "5a7e938fe07eedf8b3d889cf626d3ae8fdc4a7df5f45b87916a5619bd01d7d80"
+        "src/challenge/code-game.ts": "07f28726838722b26016c65a6444817c6a40e613d012c6ef8c1cb0149420eb9d"
       },
       "killed": true
     },
@@ -227,7 +227,7 @@
       "name": "bytes reused across draws",
       "owner": "shared browser/Python fixtures case 0: the page draws the same login from the same bytes",
       "failureMessages": [
-        "AssertionError: expected { …(2) } to deeply equal { …(2) }\n    at /tmp/oidc-login-challenge-mutations-zT6mWk/src/challenge/fixtures.test.ts:18:24\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected { …(2) } to deeply equal { …(2) }\n    at /tmp/oidc-login-challenge-mutations-LudtXw/src/challenge/fixtures.test.ts:18:24\n    at async file:///home/claude/crypto-lab-oidc-login/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "Challenge game: redeem a stolen authorization code with S256 the verifier behind a leaked challenge wins, and the challenge itself does not",
@@ -246,20 +246,20 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BfuwjbPv.js",
-        "sha256": "9c959d2c0a5424b2b9a0c264768b9b2c0f32d92f811f4f181ee4b519cc50c452"
+        "file": "index-BxK8GA-X.js",
+        "sha256": "8ed2ac73eefa5d0f359c95ac51369352c736b06cc3c161d3846b38f63ca0918e"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/code-game.ts": "a42557b389a199ad4994aee744ffd83ab128651e9126b3b1f88381265f476da6"
+        "src/challenge/code-game.ts": "b4849255316b6b0f9003d6f52f40d4cb587c5193c202daaf38a3cec584d9d98b"
       },
       "killed": true
     }
   ],
   "restoredPassed": 19,
   "restoredBundle": {
-    "file": "index-DzVLm7Ki.js",
-    "sha256": "3688da07bc62cb8eb231315204820025798cabc4f1b2bfcbbbbb999b10302020"
+    "file": "index-Dq0fqtVd.js",
+    "sha256": "85e59c011ac84bdc36f64686214df3702e6dbcb6060d2d6ef19d10f66656d542"
   },
   "restored": true,
   "allKilled": true

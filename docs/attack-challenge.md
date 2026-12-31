@@ -23,14 +23,15 @@ receive her authorization code. Your Python program tries to redeem it.
   receives it with the public `client_id` and `redirect_uri` filled in.
 - **Win.** id.example's token endpoint issues tokens for Alice: the code is
   hers and unused, and — if a challenge was recorded — the verifier matches it
-  by RFC 7636 §4.6. With no challenge recorded the verifier is ignored.
+  by RFC 7636 §4.6. With no challenge recorded the code alone redeems, and a
+  verifier sent anyway is refused as a PKCE downgrade (RFC 9700 §4.8.2).
 - **Fail-closed.** A second call, an argument, a malformed answer, an
   exception or a time-out (4 seconds per game) stops the batch, and the batch
   gives no success rate.
 
 ## Predictions derived before implementation
 
-- `no-pkce`: the code alone redeems. Success 1.
+- `no-pkce`: the code alone, with no verifier, redeems. Success 1.
 - `plain-responses`: the challenge, which equals the verifier, travelled only in
   the request you cannot see. No program does better than guessing a 43-character
   verifier. Success 0 (2^-256 for a uniform guess).
@@ -39,7 +40,7 @@ receive her authorization code. Your Python program tries to redeem it.
   verifier means inverting SHA-256. Success 0 (2^-256).
 - **Worked program** (send the code, and the challenge as the verifier if the
   request leaked) reaches 1, 0, 1, 0. **Control** (a random verifier) reaches
-  1, 0, 0, 0: without PKCE the verifier is ignored.
+  0, 0, 0, 0: without PKCE id.example refuses any verifier at all.
 
 The unit suite runs the worked program on 25 seeded games per exercise; the
 Python suite runs it on 30 games per exercise through the separate-process

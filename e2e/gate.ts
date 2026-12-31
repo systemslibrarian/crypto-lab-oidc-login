@@ -654,7 +654,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // ── The login ───────────────────────────────────────────────────────────
   await page.locator('#fl-run').click();
   await expect(page.locator('#fl-out .verdict[data-verdict="signed-in"]')).toHaveCount(1);
-  await scanAt('Login: Alice signed in, messages and checks');
+  await scanAt('Login: Alice signed in, sequence at step 1, messages and checks');
+  await page.locator('#fl-seq-next').click();
+  await page.locator('#fl-seq-next').click();
+  await scanAt('Login: sequence at step 3');
+  await page.locator('#fl-seq-all').click();
+  await scanAt('Login: sequence, every step shown');
 
   // ── PKCE ────────────────────────────────────────────────────────────────
   await openTab(page, /PKCE: a stolen code/, '#panel-pkce');
@@ -669,8 +674,17 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#pk-run').click();
   await expect(page.locator('#pk-out .verdict[data-verdict="refused"]')).toHaveCount(1);
   await scanAt('PKCE: S256, refused');
-  await page.locator('#panel-pkce details.disclosure > summary').click();
+  await page.locator('#panel-pkce details.threat > summary').click();
   await scanAt('PKCE: threat model opened');
+  await page.locator('#pk-dg-run').click();
+  await expect(page.locator('#pk-dg-out .verdict[data-verdict="refused"]')).toHaveCount(1);
+  await scanAt('PKCE: downgrade refused by the modern provider');
+  await page.locator('#pk-provider').selectOption('legacy');
+  await page.locator('#pk-dg-run').click();
+  await expect(page.locator('#pk-dg-out .verdict[data-verdict="downgraded"]')).toHaveCount(1);
+  await scanAt('PKCE: downgrade through a legacy provider');
+  await page.locator('#pk-bindings > summary').click();
+  await scanAt('PKCE: binding map opened');
 
   // ── Login CSRF ──────────────────────────────────────────────────────────
   await openTab(page, /Login CSRF/, '#panel-csrf');
@@ -689,6 +703,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#tk-signature').uncheck();
   await expect(page.locator('#tk-out .verdict[data-verdict="forged-accepted"]')).toHaveCount(1);
   await scanAt('Tokens: signature check off, forgeries accepted');
+  await page.locator('#tk-iss').uncheck();
+  await page.locator('#tk-account').selectOption('sub');
+  await scanAt('Tokens: accounts keyed by sub alone');
 
   // ── Redirect URI matching ───────────────────────────────────────────────
   await openTab(page, /Redirect URI matching/, '#panel-redirect');
@@ -700,15 +717,17 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── Mix-up ──────────────────────────────────────────────────────────────
   await openTab(page, /Mix-up/, '#panel-mixup');
-  await scanAt('Mix-up: arrival');
-  await page.locator('#mx-run').click();
-  await expect(page.locator('#mx-out .verdict[data-verdict="all-checks-passed-token-stolen"]')).toHaveCount(1);
-  await scanAt('Mix-up: the negative-claim fixture');
-  await page.locator('#mx-iss').check();
-  await expect(page.locator('#mx-out .evidence-retired')).toHaveCount(1);
+  await scanAt('Mix-up: arrival, defended');
   await page.locator('#mx-run').click();
   await expect(page.locator('#mx-out .verdict[data-verdict="refused"]')).toHaveCount(1);
   await scanAt('Mix-up: RFC 9207 check on, refused');
+  await page.locator('#mx-iss').uncheck();
+  await expect(page.locator('#mx-out .evidence-retired')).toHaveCount(1);
+  await page.locator('#mx-run').click();
+  await expect(page.locator('#mx-out .verdict[data-verdict="all-checks-passed-token-stolen"]')).toHaveCount(1);
+  await scanAt('Mix-up: the negative-claim fixture');
+  await page.locator('#mx-bindings > summary').click();
+  await scanAt('Mix-up: binding map opened');
 
   // ── Student Python Challenge ────────────────────────────────────────────
   await openTab(page, /^Challenge$/, '#challenge');

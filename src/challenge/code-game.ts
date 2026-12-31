@@ -114,7 +114,7 @@ export async function createCodeGame(id: ExerciseId, platform: GamePlatform = we
       let detail: string;
       try {
         const t = await w.honest.token({ grant_type: 'authorization_code', code: a.code, client_id: CLIENT_AT_HONEST, redirect_uri: REDIRECT, ...(a.code_verifier !== null ? { code_verifier: a.code_verifier } : {}) }, NOW + 1);
-        won = w.honest.whoseToken(t.access_token) === ALICE.sub;
+        won = w.honest.whoseToken(t.access_token, NOW + 1) === ALICE.sub;
         detail = 'id.example issued tokens for Alice to the malicious app.';
       } catch (error) {
         detail = `id.example refused: ${(error as Error).message}.`;

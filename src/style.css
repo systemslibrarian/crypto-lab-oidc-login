@@ -608,3 +608,39 @@ fieldset.controls legend { padding: 0 .4rem; font-weight: 600; }
 .check-list .check-off { border-color: var(--control-border); background: var(--surface); color: var(--text); font-style: italic; }
 .kat { border: 1px solid var(--border); border-radius: var(--radius); padding: .6rem .9rem; margin: .8rem 0; background: var(--surface); }
 .kat p { margin: 0 0 .3rem; }
+
+/* ---------- hero: three credentials, start and featured ---------- */
+.creds { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem; }
+.cred { display: flex; flex-direction: column; gap: .15rem; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.cred-name { font-weight: 700; }
+.cred-for { font-family: var(--mono); font-size: .8rem; color: var(--accent-text); }
+.cred-what { font-size: .88rem; color: var(--text-dim); }
+.featured { margin: .6rem 0 0; display: flex; flex-direction: column; gap: .5rem; }
+.route { display: block; width: 100%; box-sizing: border-box; text-align: left; padding: .6rem .75rem; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.route:hover { border-color: var(--accent-text); }
+.route:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.route-featured { border-color: var(--accent-text); }
+
+/* ---------- the sign-in as a sequence ---------- */
+.seq-view { margin: 1rem 0; max-width: 640px; }
+.seq-view figcaption { color: var(--text-dim); font-size: .9rem; margin-bottom: .4rem; }
+.seq { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.seq .seq-lane { stroke: var(--border); stroke-width: 2; }
+.seq .seq-lane-name { fill: var(--text); font-family: var(--mono); font-size: 10.5px; }
+.seq .seq-msg line { stroke: var(--text-dim); stroke-width: 1.6; }
+.seq .seq-redirect line { stroke-dasharray: 5 4; }
+.seq .seq-current line { stroke: var(--accent-text); stroke-width: 3; }
+.seq .seq-head { fill: var(--text-dim); }
+.seq .seq-num { fill: var(--text); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+.seq-status { margin: .5rem 0; }
+
+/* ---------- bindings, pipeline, differences, outcomes ---------- */
+.here-tag { display: inline-block; margin-right: .4rem; padding: 0 .35rem; border: 1px solid var(--accent-text); border-radius: 4px; font-size: .72rem; font-weight: 700; color: var(--accent-text); }
+.pipeline { margin: .6rem 0 1rem; padding-left: 1.4rem; line-height: 1.55; }
+.diff-list { list-style: none; margin: 0; padding: 0; }
+.diff-list li { margin: .1rem 0; }
+.outcome-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem; margin: .8rem 0; }
+.outcome-card { border: 1px solid var(--border); border-radius: var(--radius); padding: .6rem .8rem; background: var(--surface); }
+.outcome-card.outcome-bad { border-color: var(--alarm); }
+.outcome-title { margin: 0 0 .2rem; font-weight: 700; }
+.outcome-card p { margin: 0; }

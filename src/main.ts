@@ -80,6 +80,19 @@ function wireTabs(): void {
 wireTabs();
 selectTab('flow');
 
+/** Open an exhibit from the hero and bring a control inside it into view, with focus there. */
+function goto(panel: PanelKey, target?: string): void {
+  selectTab(panel);
+  const el = (target && document.getElementById(target)) || panelEl(panel);
+  if (!el.matches('button, input, select, a, [tabindex]')) el.setAttribute('tabindex', '-1');
+  const bar = document.querySelector<HTMLElement>('.cl-topbar')?.offsetHeight ?? 0;
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - bar - 12) });
+  el.focus({ preventScroll: true });
+}
+for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-goto]')) {
+  b.addEventListener('click', () => goto(b.dataset.goto as PanelKey, b.dataset.target));
+}
+
 const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
 function activateChallengeHash(): void {
   const sharedProgram = location.hash.startsWith('#share=');

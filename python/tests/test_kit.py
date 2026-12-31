@@ -72,7 +72,7 @@ class KitTests(unittest.TestCase):
         for exercise, expected in EXPECTED.items():
             won = wins(exercise, WORKED, [f"{exercise}/{n}" for n in range(30)])
             self.assertEqual(won, 30 if expected else 0, exercise)
-        self.assertEqual(wins("no-pkce", RANDOM, range(10)), 10)  # no challenge: the verifier is ignored
+        self.assertEqual(wins("no-pkce", RANDOM, range(10)), 0)  # no challenge: a verifier is refused (RFC 9700 §4.8.2)
         self.assertEqual(wins("s256-requests", RANDOM, range(10)), 0)
 
     def test_one_call_arguments_and_sticky_failure(self):

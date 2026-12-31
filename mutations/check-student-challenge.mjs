@@ -45,7 +45,7 @@ const owners = {
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
 const mutations = [
-  ["inverted scorer", [[CHALLENGE, "won = w.honest.whoseToken(t.access_token) === ALICE.sub;", "won = w.honest.whoseToken(t.access_token) !== ALICE.sub;"]]],
+  ["inverted scorer", [[CHALLENGE, "won = w.honest.whoseToken(t.access_token, NOW + 1) === ALICE.sub;", "won = w.honest.whoseToken(t.access_token, NOW + 1) !== ALICE.sub;"]]],
   ["redeemed under another client id", [[CHALLENGE, "const t = await w.honest.token({ grant_type: 'authorization_code', code: a.code, client_id: CLIENT_AT_HONEST,", "const t = await w.honest.token({ grant_type: 'authorization_code', code: a.code, client_id: 'quiz-app',"]]],
   ["request shown to a responses-only app", [[CHALLENGE, "request: ex.sees === 'requests' ? (JSON.parse(JSON.stringify(request)) as WireValue) : null,", "request: JSON.parse(JSON.stringify(request)) as WireValue,"]]],
   ["verifier leaked into the view", [[CHALLENGE, "request: ex.sees === 'requests' ? (JSON.parse(JSON.stringify(request)) as WireValue) : null,", "request: ex.sees === 'requests' ? (JSON.parse(JSON.stringify({ ...request, code_verifier: session.verifier ?? null })) as WireValue) : null,"], [CHALLENGE, "const { request } = await w.client.begin('id.example');", "const { request, session } = await w.client.begin('id.example');"]]],

@@ -41,7 +41,25 @@ export interface IdTokenResult {
   readonly reason?: string;
 }
 
-/** OpenID Connect Core §3.1.3.7, the checks that matter here, each switchable. */
+/**
+ * OpenID Connect Core §2: the claims every ID token must carry, with their types. This check
+ * is always enforced — the five switches below are a teaching profile, and none of them turns
+ * structural validation off. Returns the first problem, or undefined.
+ */
+export function profileProblem(c: Claims): string | undefined {
+  const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+  if (!isStr(c.iss)) return 'iss is missing or not a string';
+  if (!isStr(c.sub)) return 'sub is missing or not a string';
+  if ((c.sub as string).length > 255 || !/^[\x20-\x7e]+$/.test(c.sub as string)) return 'sub is not 1 to 255 ASCII characters';
+  const aud = c.aud;
+  if (!(isStr(aud) || (Array.isArray(aud) && aud.length > 0 && aud.every(isStr)))) return 'aud is missing, or not a string or list of strings';
+  if (typeof c.exp !== 'number' || !Number.isFinite(c.exp)) return 'exp is missing or not a number';
+  if (typeof c.iat !== 'number' || !Number.isFinite(c.iat)) return 'iat is missing or not a number';
+  if (c.nonce !== undefined && typeof c.nonce !== 'string') return 'nonce is not a string';
+  return undefined;
+}
+
+/** OpenID Connect Core §3.1.3.7, the checks that matter here, each switchable, after the always-on profile check. */
 export async function validateIdToken(token: string, expected: Expected, checks: IdTokenChecks, now: number): Promise<IdTokenResult> {
   let decoded;
   try {
@@ -51,15 +69,20 @@ export async function validateIdToken(token: string, expected: Expected, checks:
   }
   const c = decoded.payload;
   const out: CheckResult[] = [];
+  const problem = profileProblem(c);
+  out.push({ key: 'profile', ok: problem === undefined, enforced: true, text: problem === undefined ? 'required claims present, with the right types (always checked)' : `not a valid ID token: ${problem}` });
   // The key is chosen by the token's own iss among trusted providers; checking iss is a separate step.
   const key = typeof c.iss === 'string' ? expected.keys.get(c.iss) : undefined;
   const sigOk = decoded.header.alg === 'ES256' && key !== undefined && (await verifyEs256(decoded, key));
   out.push({ key: 'signature', ok: sigOk, enforced: checks.signature, text: sigOk ? `ES256 signature valid under ${String(c.iss)}’s published key` : decoded.header.alg === 'none' ? 'alg is "none": the token is not signed' : 'signature does not verify under any trusted key' });
   const issOk = c.iss === expected.issuer;
   out.push({ key: 'iss', ok: issOk, enforced: checks.iss, text: issOk ? `iss is ${expected.issuer}` : `iss is ${String(c.iss)}, not ${expected.issuer}` });
+  // §3.1.3.7 item 3: this client must be an audience, and every other audience must be one it trusts.
+  // This client trusts no other audience.
   const aud = Array.isArray(c.aud) ? c.aud : [c.aud];
-  const audOk = aud.includes(expected.clientId);
-  out.push({ key: 'aud', ok: audOk, enforced: checks.aud, text: audOk ? `aud is this client, ${expected.clientId}` : `aud is ${aud.map(String).join(', ')}, not ${expected.clientId}` });
+  const extra = aud.filter((a) => a !== expected.clientId);
+  const audOk = aud.includes(expected.clientId) && extra.length === 0;
+  out.push({ key: 'aud', ok: audOk, enforced: checks.aud, text: audOk ? `aud is this client, ${expected.clientId}, and no one else` : aud.includes(expected.clientId) ? `aud also names ${extra.map(String).join(', ')}, an audience this client does not trust` : `aud is ${aud.map(String).join(', ')}, not ${expected.clientId}` });
   const expOk = typeof c.exp === 'number' && now < c.exp;
   out.push({ key: 'exp', ok: expOk, enforced: checks.exp, text: expOk ? `not expired (exp ${String(c.exp)} > now ${now})` : `expired (exp ${String(c.exp)} ≤ now ${now})` });
   const nonceOk = expected.nonce !== undefined && c.nonce === expected.nonce;
@@ -139,11 +162,16 @@ export class RelyingParty {
   async callback(session: LoginSession | undefined, params: { code?: string; state?: string; iss?: string }, now: number): Promise<LoginResult> {
     const rows: CheckResult[] = [];
     const stop = (reason: string): LoginResult => ({ ok: false, checks: rows, reason });
-    const stateOk = session !== undefined && params.state === session.state;
-    rows.push({ key: 'state', ok: stateOk, enforced: this.checks.state, text: stateOk ? 'state matches this browser’s login' : session ? 'state does not match this browser’s login' : 'this browser started no login' });
+    // With no login under way in this browser there is no provider, nonce or verifier to check
+    // against. Always refused, whatever the switches: no check is skipped by guessing.
+    if (session === undefined) {
+      rows.push({ key: 'session', ok: false, enforced: true, text: 'this browser started no login' });
+      return stop(rows[rows.length - 1].text);
+    }
+    const stateOk = params.state === session.state;
+    rows.push({ key: 'state', ok: stateOk, enforced: this.checks.state, text: stateOk ? 'state matches this browser’s login' : 'state does not match this browser’s login' });
     if (this.checks.state && !stateOk) return stop(rows[rows.length - 1].text);
-    // Without a session the client has no idea which provider this is; it falls back to the first.
-    const providerName = session?.provider ?? [...this.providers.keys()][0];
+    const providerName = session.provider;
     const p = this.providers.get(providerName)!;
     const issOk = params.iss === p.issuer;
     rows.push({ key: 'iss-param', ok: issOk, enforced: this.checks.issParam, text: issOk ? `response iss is ${p.issuer}, the provider this login started with` : `response iss is ${params.iss ?? 'absent'}, but this login started with ${p.issuer}` });
@@ -154,7 +182,7 @@ export class RelyingParty {
       code: params.code,
       client_id: p.clientId,
       redirect_uri: this.redirectUri,
-      ...(session?.verifier ? { code_verifier: session.verifier } : {}),
+      ...(session.verifier ? { code_verifier: session.verifier } : {}),
     };
     let tokens: TokenResponse;
     try {
@@ -165,9 +193,10 @@ export class RelyingParty {
       return { ok: false, checks: rows, reason: rows[rows.length - 1].text, tokenRequest: { to: p.name, body } };
     }
     rows.push({ key: 'token', ok: true, enforced: true, text: `${p.name}’s token endpoint returned tokens` });
-    const v = await validateIdToken(tokens.id_token, { issuer: p.issuer, clientId: p.clientId, nonce: session?.nonce, keys: this.keys }, this.checks.idToken, now);
+    const v = await validateIdToken(tokens.id_token, { issuer: p.issuer, clientId: p.clientId, nonce: session.nonce, keys: this.keys }, this.checks.idToken, now);
     rows.push(...v.checks);
     if (!v.accepted) return { ok: false, checks: rows, reason: v.reason, tokenRequest: { to: p.name, body } };
-    return { ok: true, sub: String(v.claims!.sub), iss: String(v.claims!.iss), checks: rows, tokenRequest: { to: p.name, body } };
+    // The profile check guarantees both are strings. The account is the pair (OIDC Core §5.7).
+    return { ok: true, sub: v.claims!.sub as string, iss: v.claims!.iss as string, checks: rows, tokenRequest: { to: p.name, body } };
   }
 }

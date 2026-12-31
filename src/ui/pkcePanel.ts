@@ -1,11 +1,11 @@
-import { stolenCode, type Observer } from '../oidc/scenarios';
+import { pkceDowngrade, stolenCode, type Observer } from '../oidc/scenarios';
 import type { PkceMethod } from '../oidc/pkce';
 import { ALICE } from '../oidc/world';
 import { control, evidenceRetired, h, note, panelIntro, select, selectWrap, threatModel, verdict } from './dom';
-import { messageList } from './messages';
+import { bindingMap, checkList, messageList } from './messages';
 
 export function renderPkcePanel(root: HTMLElement): void {
-  const mode = select('pk-mode', [['none', 'No PKCE'], ['plain', 'PKCE, method plain'], ['S256', 'PKCE, method S256']], 'none');
+  const mode = select('pk-mode', [['none', 'No PKCE (insecure, for comparison)'], ['plain', 'PKCE, method plain (not recommended)'], ['S256', 'PKCE, method S256 (recommended)']], 'none');
   const observer = select('pk-observer', [['responses', 'Authorization responses only'], ['requests', 'Requests too (a log leaks them)']], 'responses');
   const out = h('div', { id: 'pk-out', 'aria-live': 'polite' });
   let shown = false;
@@ -28,6 +28,7 @@ export function renderPkcePanel(root: HTMLElement): void {
         h(
           'dl',
           { class: 'readout' },
+          h('dt', {}, 'Challenge — public: it travels in the authorization request'), h('dd', {}, h('code', { 'data-field': 'challenge', class: 'wrap' }, r.messages[0].fields.find(([k]) => k === 'code_challenge')?.[1] ?? '(none sent)')),
           h('dt', {}, 'Verifier the malicious app sent'), h('dd', {}, h('code', { 'data-field': 'tried', class: 'wrap' }, r.verifierTried ?? '(none)')),
           h('dt', {}, 'id.example’s answer to the malicious app'), h('dd', {}, h('code', { 'data-field': 'attacker', class: 'wrap' }, stolen ? `tokens for Alice (sub ${r.attackerSub})` : r.attackerError ?? '')),
           h('dt', {}, 'id.example’s answer to the real app'), h('dd', {}, h('code', { 'data-field': 'app', class: 'wrap' }, r.appResult.ok ? `Alice signed in (sub ${r.appResult.sub})` : r.appResult.reason ?? '')),
@@ -41,6 +42,35 @@ export function renderPkcePanel(root: HTMLElement): void {
       run.disabled = false;
     }
   });
+  // ── the PKCE downgrade (RFC 9700 §4.8.2) ──
+  const provider = select('pk-provider', [['modern', 'Refuses a verifier when no challenge was sent (RFC 9700 §4.8.2)'], ['legacy', 'Ignores it (legacy behaviour, for comparison)']], 'modern');
+  const dgOut = h('div', { id: 'pk-dg-out', 'aria-live': 'polite' });
+  let dgShown = false;
+  provider.addEventListener('change', () => {
+    if (!dgShown) return;
+    dgShown = false;
+    dgOut.replaceChildren(evidenceRetired('The provider’s rule changed, so the run above no longer matches it. Press “Strip the challenge” again.'));
+  });
+  const dgRun = h('button', { class: 'btn btn-primary', type: 'button', id: 'pk-dg-run' }, 'Strip the challenge');
+  dgRun.addEventListener('click', async () => {
+    dgRun.disabled = true;
+    try {
+      const r = await pkceDowngrade(provider.value === 'legacy');
+      dgShown = true;
+      const inAsAlice = r.attackerSignedInAs === ALICE.sub;
+      dgOut.replaceChildren(
+        messageList('pk-dg-messages', r.messages),
+        checkList('pk-dg-checks', r.result.checks),
+        inAsAlice
+          ? verdict('alarm', 'THE ATTACKER IS SIGNED IN AS ALICE — the code carried no challenge, so the legacy provider ignored his verifier; his own state and nonce matched his own session.')
+          : verdict('pass', `REFUSED — ${r.result.reason ?? 'the downgrade was caught'}.`),
+      );
+      dgOut.querySelector('.verdict')?.setAttribute('data-verdict', inAsAlice ? 'downgraded' : 'refused');
+    } finally {
+      dgRun.disabled = false;
+    }
+  });
+
   root.replaceChildren(
     panelIntro(
       'PKCE: a stolen code',
@@ -57,6 +87,12 @@ export function renderPkcePanel(root: HTMLElement): void {
       success: 'id.example issues tokens for Alice to the malicious app.',
       notShown: 'Attacks on the provider or on TLS; a malicious app that can read the real app’s memory defeats any client-side secret.',
     }),
+    h('h3', { id: 'pk-dg-title' }, 'Downgrade: remove the challenge'),
+    h('p', {}, 'PKCE only binds a code that has a challenge. An attacker who builds the link Alice follows can start a login of his own, copy its request and delete code_challenge. Alice’s code then carries no challenge, and he finishes his own login with it — the app redeems it with his verifier, and his own state and nonce match his own session. Only the provider can notice: a verifier arrived for a code that never had a challenge.'),
+    h('div', { class: 'controls' }, control('pk-provider', 'id.example’s rule', selectWrap(provider))),
+    h('div', { class: 'action-row' }, dgRun),
+    dgOut,
+    bindingMap('pk-bindings', ['pkce']),
     note('caveat', 'Simulated: there are no apps or phones here, only the messages each party would see and the provider’s real checks on them.'),
   );
 }

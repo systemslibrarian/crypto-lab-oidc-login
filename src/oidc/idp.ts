@@ -3,7 +3,9 @@
  * RFC 6749 §4.1, RFC 7636 (PKCE), OpenID Connect Core §3.1, RFC 9207 (iss).
  * It runs in the page; there is no network. Its own rules are fixed unless an
  * exhibit says otherwise: codes are single use, bound to the client, the
- * redirect URI and the PKCE challenge, and expire after 60 seconds.
+ * redirect URI and the PKCE challenge, and live 60 seconds (valid while
+ * now < issued + 60). Access tokens name a user and expire; scopes are not
+ * modelled, so a resource check here is about identity only.
  */
 import { randomToken, type RandomBytes } from './b64url';
 import { signJws, type SigningKey } from './jws';
@@ -19,6 +21,12 @@ export interface IdpOptions {
   readonly issParam: boolean;
   /** Refuse an authorization request without a code_challenge (RFC 7636 §4.4.1). */
   readonly requirePkce: boolean;
+  /**
+   * LEGACY, for the downgrade exhibit only: ignore a code_verifier when the authorization
+   * request carried no code_challenge, as RFC 7636 §4.6 servers did. RFC 9700 §4.8.2
+   * requires rejecting it; the default (false) does.
+   */
+  readonly legacyIgnoreVerifier?: boolean;
 }
 
 export interface AuthRequest {
@@ -87,8 +95,8 @@ export class OpenIdProvider {
   private readonly grants = new Map<string, Grant>();
   /** Every token request received, as the provider saw it. */
   readonly tokenRequests: TokenRequest[] = [];
-  /** Tokens issued, by access token, so a resource check can name the user. */
-  readonly accessTokens = new Map<string, string>();
+  /** Tokens issued, by access token, so a resource check can name the user. Identity and expiry only: no scopes. */
+  readonly accessTokens = new Map<string, { readonly sub: string; readonly expires: number }>();
 
   constructor(
     readonly options: IdpOptions,
@@ -132,15 +140,20 @@ export class OpenIdProvider {
     const grant = this.grants.get(req.code);
     if (!grant) throw new OAuthError('invalid_grant', 'unknown code');
     if (grant.used) throw new OAuthError('invalid_grant', 'code already used');
-    if (now > grant.expires) throw new OAuthError('invalid_grant', 'code expired');
+    if (now >= grant.expires) throw new OAuthError('invalid_grant', 'code expired');
     if (grant.clientId !== req.client_id) throw new OAuthError('invalid_grant', 'code was issued to another client');
     if (grant.redirectUri !== req.redirect_uri) throw new OAuthError('invalid_grant', 'redirect_uri differs from the authorization request');
-    // RFC 7636 §4.6. With no challenge on record the verifier is ignored, as §7.2 says
-    // servers that do not support PKCE do.
+    // RFC 9700 §4.8.2: a verifier with no challenge on record is a PKCE downgrade, refused.
+    // The legacy rule (ignore it) exists only for the downgrade exhibit.
+    if (grant.challenge === undefined && req.code_verifier != null && !this.options.legacyIgnoreVerifier) {
+      throw new OAuthError('invalid_grant', 'code_verifier sent, but the authorization request had no code_challenge');
+    }
     if (grant.challenge !== undefined && !(await pkceMatches(grant.method!, req.code_verifier, grant.challenge))) {
       throw new OAuthError('invalid_grant', 'code_verifier does not match the code_challenge');
     }
-    // Spent only by a successful redemption, so a refused attempt does not lock the real client out.
+    // Claimed only by a successful redemption, so a refused attempt does not lock the real client out.
+    // Checked again after the await: two redemptions in flight together must not both pass.
+    if (grant.used) throw new OAuthError('invalid_grant', 'code already used');
     grant.used = true;
     return this.issue(grant.sub, grant.clientId, grant.nonce, now);
   }
@@ -148,13 +161,14 @@ export class OpenIdProvider {
   /** Mint tokens for a user, as after any successful login (also used to give an attacker's app its own tokens). */
   async issue(sub: string, audience: string, nonce: string | undefined, now: number, lifetime = 300): Promise<TokenResponse> {
     const accessToken = randomToken(this.random);
-    this.accessTokens.set(accessToken, sub);
+    this.accessTokens.set(accessToken, { sub, expires: now + lifetime });
     const idToken = await signJws({ iss: this.issuer, sub, aud: audience, iat: now, exp: now + lifetime, ...(nonce !== undefined ? { nonce } : {}) }, this.key);
     return { access_token: accessToken, id_token: idToken, token_type: 'Bearer', expires_in: lifetime };
   }
 
-  /** A protected resource at this provider: whose data does this access token open? */
-  whoseToken(accessToken: string): string | undefined {
-    return this.accessTokens.get(accessToken);
+  /** A protected resource at this provider: whose data does this access token open at time now? */
+  whoseToken(accessToken: string, now: number): string | undefined {
+    const t = this.accessTokens.get(accessToken);
+    return t && now < t.expires ? t.sub : undefined;
   }
 }

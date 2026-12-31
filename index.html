@@ -21,7 +21,7 @@
     <meta property="og:title" content="OIDC Login — crypto-lab" />
     <meta
       property="og:description"
-      content="Sign in with OpenID Connect, then break it: steal a code without PKCE, log a victim in as the attacker, slip past a missing ID token check, and watch every check pass while a mix-up hands the attacker the token."
+      content="Sign in with OpenID Connect, then break it: steal a code without PKCE, log a victim in as the attacker, slip past a missing ID token check, and watch every enforced check pass while a mix-up hands the attacker the token."
     />
     <meta property="og:url" content="https://systemslibrarian.github.io/crypto-lab-oidc-login/" />
     <meta name="twitter:card" content="summary" />
@@ -160,9 +160,20 @@
           <h1 class="cl-hero-title">OIDC Login</h1>
           <p class="cl-hero-sub">OAuth 2.0 · OpenID Connect · PKCE · authorization-code flow</p>
           <p class="cl-hero-desc">
-            Runs a real authorization-code sign-in — PKCE with SHA-256, ES256-signed ID tokens, state and
-            nonce — between a simulated identity provider and app, then attacks it five ways and shows the
-            check that stops each attack, and the one attack that gets past every check but one.
+            When you click “Sign in with…”, how does an app know who you are — and why does a valid signature
+            alone not prove a safe login? This lab runs a real authorization-code sign-in (PKCE with SHA-256,
+            ES256-signed ID tokens, state and nonce) between a simulated provider and app, attacks it, and shows
+            what each check binds. The hashes and signatures are real; the network, TLS, sessions and
+            provider configuration are simulated.
+          </p>
+          <ul class="creds" aria-label="Three credentials in a sign-in">
+            <li class="cred"><span class="cred-name">Authorization code</span> <span class="cred-for">For: the app’s token request</span> <span class="cred-what">Short-lived and single-use; worth nothing without the verifier.</span></li>
+            <li class="cred"><span class="cred-name">ID token</span> <span class="cred-for">For: the app (its aud)</span> <span class="cred-what">The provider’s signed statement of who signed in, for this login.</span></li>
+            <li class="cred"><span class="cred-name">Access token</span> <span class="cred-for">For: the provider’s API</span> <span class="cred-what">Lets the app act for Alice there. Here an opaque string; not every access token is a JWT.</span></li>
+          </ul>
+          <p class="featured">
+            <button class="route" type="button" data-goto="flow" data-target="fl-run">Start here: log Alice in, one message at a time →</button>
+            <button class="route route-featured" type="button" data-goto="mixup" data-target="mx-iss">Featured: the mix-up — switch off one defence and every enforced check passes while the attacker holds Alice’s token →</button>
           </p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">

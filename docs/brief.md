@@ -23,11 +23,11 @@ Connect Core 1.0, RFC 9207, RFC 9700.
 ## 1. Scope
 
 1. **The login, step by step** — the RFC 7636 Appendix B check, then a full login with every message,
-   the PKCE values, the decoded ID token and the client's eight checks.
+   the PKCE values, the decoded ID token and the client's checks, stepped through as a sequence.
 2. **PKCE: a stolen code** — a malicious app with the same redirect URL; no PKCE, plain, S256; an
    attacker who sees responses only or requests too.
 3. **Login CSRF** — Mallory's code injected into Alice's browser; state, PKCE and nonce switchable.
-4. **ID token checks** — seven tokens against a backend's five checks.
+4. **ID token checks** — nine tokens against an always-on profile check and a backend's five switchable checks, with accounts keyed by (iss, sub).
 5. **Redirect URI matching** — exact, prefix and same-origin rules against five requested URIs.
 6. **Mix-up** — the web-attacker variant of Fett et al.'s attack; the negative-claim fixture; RFC 9207.
 7. **Challenge** — Forge, Tier A: redeem a stolen code in four logins.

@@ -141,8 +141,8 @@ class CodeGame:
         self._closed = True
         if answer["code"] != self._response["code"]:
             return False
-        if self._pkce == "none":  # no challenge on record: the verifier is ignored (RFC 7636 §7.2)
-            return True
+        if self._pkce == "none":  # no challenge on record: the code alone redeems, and a verifier
+            return answer.get("code_verifier") is None  # sent anyway is a downgrade, refused (RFC 9700 §4.8.2)
         return pkce_matches(self._pkce, answer.get("code_verifier"), self._request["code_challenge"])
 
 

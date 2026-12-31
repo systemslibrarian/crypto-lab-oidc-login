@@ -50,8 +50,8 @@ export const MUTATIONS = [
   {
     id: 'M03', what: 'an authorization code can be redeemed twice',
     file: 'src/oidc/idp.ts',
-    anchor: "    if (grant.used) throw new OAuthError('invalid_grant', 'code already used');",
-    replace: "    if (grant.used && false) throw new OAuthError('invalid_grant', 'code already used');",
+    anchor: '    grant.used = true;',
+    replace: '    void grant;',
     owner: UNIT('the token endpoint: single use'),
   },
   {
@@ -64,7 +64,7 @@ export const MUTATIONS = [
   {
     id: 'M05', what: 'the audience check accepts any audience',
     file: 'src/oidc/rp.ts',
-    anchor: '  const audOk = aud.includes(expected.clientId);',
+    anchor: '  const audOk = aud.includes(expected.clientId) && extra.length === 0;',
     replace: '  const audOk = aud.length > 0;',
     owner: UNIT('ID token checks: with every check on only the genuine token is accepted'),
   },
@@ -95,6 +95,41 @@ export const MUTATIONS = [
     anchor: '  const nonceOk = expected.nonce !== undefined && c.nonce === expected.nonce;',
     replace: '  const nonceOk = c.nonce !== undefined;',
     owner: CLAIM('login CSRF: Alice is signed in as Mallory only with state, PKCE and nonce all switched off'),
+  },
+  {
+    id: 'M13', what: 'single use checked only before the await: concurrent redemptions both get tokens',
+    file: 'src/oidc/idp.ts',
+    anchor: "    // Checked again after the await: two redemptions in flight together must not both pass.\n    if (grant.used) throw new OAuthError('invalid_grant', 'code already used');\n",
+    replace: '',
+    owner: UNIT('two redemptions of one code in flight together'),
+  },
+  {
+    id: 'M14', what: 'PKCE downgrade allowed: a verifier for a code without a challenge is ignored',
+    file: 'src/oidc/idp.ts',
+    anchor: '    if (grant.challenge === undefined && req.code_verifier != null && !this.options.legacyIgnoreVerifier) {',
+    replace: '    if (grant.challenge === undefined && req.code_verifier != null && false) {',
+    owner: CLAIM('PKCE downgrade: the modern provider refuses'),
+  },
+  {
+    id: 'M15', what: 'an extra, untrusted audience is accepted',
+    file: 'src/oidc/rp.ts',
+    anchor: '  const audOk = aud.includes(expected.clientId) && extra.length === 0;',
+    replace: '  const audOk = aud.includes(expected.clientId);',
+    owner: CLAIM('ID token checks: an extra, untrusted audience is refused'),
+  },
+  {
+    id: 'M16', what: 'the profile check stops checking sub’s type: a numeric sub gets through',
+    file: 'src/oidc/rp.ts',
+    anchor: "  if (!isStr(c.sub)) return 'sub is missing or not a string';",
+    replace: "  if (c.sub === undefined) return 'sub is missing or not a string';",
+    owner: UNIT('ID token profile: required claims and types'),
+  },
+  {
+    id: 'M17', what: 'accounts keyed by sub alone, whatever the setting (shown on the page)',
+    file: 'src/oidc/scenarios.ts',
+    anchor: "    const account = result.accepted ? (accountKey === 'sub' ?",
+    replace: "    const account = result.accepted ? (accountKey === 'sub' || true ?",
+    owner: CLAIM('ID token checks: each switched-off check lets in exactly the attacks it alone stops'),
   },
   {
     id: 'M10', what: 'negative-claim statement removed from the fixture (§4.1d bite, assertion 3)',

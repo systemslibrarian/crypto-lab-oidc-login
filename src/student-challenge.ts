@@ -74,7 +74,7 @@ function adaptQuickReference(panel: HTMLElement): void {
 }
 
 const EXPLAIN: Readonly<Record<ExerciseId, { win: boolean; why: string }>> = {
-  'no-pkce': { win: true, why: 'With no code_challenge on record, the token endpoint ignores any verifier (RFC 7636 §7.2): the code alone redeems.' },
+  'no-pkce': { win: true, why: 'With no code_challenge on record, the code alone redeems — send no verifier. id.example refuses a verifier sent with such a code, as a PKCE downgrade (RFC 9700 §4.8.2).' },
   'plain-responses': { win: false, why: 'The plain method stores the verifier itself as the challenge, but this app never sees the request that carried it: the code alone is refused.' },
   'plain-requests': { win: true, why: 'With plain, the challenge in the leaked request is the verifier: sending it back redeems the code.' },
   's256-requests': { win: false, why: 'With S256 the leaked challenge is SHA-256 of the verifier. Finding the verifier means inverting SHA-256; a guess succeeds with probability about 2^-256.' },
@@ -112,7 +112,7 @@ function exercise(id: ExerciseId): StudentExercise<CodeAnswer> {
         source: JS_CONTROL,
         pythonSource: PYTHON_RANDOM_VERIFIER,
         title: 'Control: a random verifier',
-        prediction: ex.pkce === 'none' ? 'Success 100%: the verifier is ignored.' : 'Success 0%: a random verifier matches with probability about 2^-256.',
+        prediction: ex.pkce === 'none' ? 'Success 0%: id.example refuses a verifier when no challenge was sent (RFC 9700 §4.8.2).' : 'Success 0%: a random verifier matches with probability about 2^-256.',
         explanation: 'The control separates what the code alone buys from what the verifier buys.',
       },
     },

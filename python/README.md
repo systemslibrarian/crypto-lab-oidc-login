@@ -67,7 +67,7 @@ As on the page, a game that takes longer than 4 seconds stops the run.
 and its 95% Wilson interval. With 20 games or fewer it also prints each game.
 Exact success of `challenge_as_verifier.py`: 1 for `no-pkce` and
 `plain-requests`, 0 for `plain-responses` and `s256-requests`.
-`random_verifier.py` wins only `no-pkce`, where the verifier is ignored.
+`random_verifier.py` wins nothing: where a challenge was recorded its guess does not match, and in `no-pkce` id.example refuses any verifier sent with a code that had no challenge (RFC 9700 §4.8.2).
 
 ## What is in the kit
 

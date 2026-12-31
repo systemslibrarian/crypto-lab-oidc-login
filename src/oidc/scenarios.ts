@@ -9,12 +9,18 @@ import { STRICT, validateIdToken, type IdTokenChecks, type IdTokenResult, type L
 import type { PkceMethod } from './pkce';
 import { ALICE, ATTACKER, CLIENT_AT_ATTACKER, CLIENT_AT_HONEST, HONEST, MALLORY, NOW, REDIRECT, makeWorld } from './world';
 
+export type Lane = 'app' | 'browser' | 'idp';
 export interface Message {
   readonly from: string;
   readonly to: string;
   readonly label: string;
   readonly fields: readonly (readonly [string, string])[];
   readonly attacker?: boolean;
+  /**
+   * For the sequence view: the lanes the message passes through, in order. Two hops through
+   * 'browser' is a redirect (front channel); one hop not involving the browser is a direct request.
+   */
+  readonly path?: readonly Lane[];
 }
 
 const requestFields = (r: AuthRequest): [string, string][] =>
@@ -44,11 +50,11 @@ export async function honestLogin(random: RandomBytes = cryptoBytes): Promise<Ho
   const response = w.honest.authorize(request, ALICE.username, NOW);
   const result = await w.client.callback(session, response.params, NOW + 2);
   const messages: Message[] = [
-    { from: 'photos.example', to: 'browser → id.example', label: 'Authorization request (front channel)', fields: requestFields(request) },
-    { from: 'alice', to: 'id.example', label: 'Alice signs in and consents', fields: [['user', ALICE.username]] },
-    { from: 'id.example', to: 'browser → photos.example', label: 'Authorization response (redirect)', fields: responseFields(response) },
-    { from: 'photos.example', to: 'id.example', label: 'Token request (back channel)', fields: tokenFields(result.tokenRequest!.body) },
-    { from: 'id.example', to: 'photos.example', label: 'Token response', fields: [['id_token', idToken], ['token_type', 'Bearer']] },
+    { from: 'photos.example', to: 'browser → id.example', label: 'Authorization request — a redirect through Alice’s browser (front channel)', fields: requestFields(request), path: ['app', 'browser', 'idp'] },
+    { from: 'alice', to: 'id.example', label: 'Alice signs in and consents, at id.example only', fields: [['user', ALICE.username]], path: ['browser', 'idp'] },
+    { from: 'id.example', to: 'browser → photos.example', label: 'Authorization response — a redirect back through the browser (front channel)', fields: responseFields(response), path: ['idp', 'browser', 'app'] },
+    { from: 'photos.example', to: 'id.example', label: 'Token request — sent directly, not through a redirect', fields: tokenFields(result.tokenRequest!.body), path: ['app', 'idp'] },
+    { from: 'id.example', to: 'photos.example', label: 'Token response', fields: [['id_token', idToken], ['access_token', '(an opaque string, kept by the app)'], ['token_type', 'Bearer']], path: ['idp', 'app'] },
   ];
   return { messages, session, request, response, result, idToken };
 }
@@ -84,7 +90,7 @@ export async function stolenCode(pkce: 'none' | PkceMethod, observer: Observer, 
   try {
     const t = await w.honest.token(steal, NOW + 1);
     attackerTokens = true;
-    attackerSub = w.honest.whoseToken(t.access_token);
+    attackerSub = w.honest.whoseToken(t.access_token, NOW + 1);
   } catch (error) {
     attackerError = (error as Error).message;
   }
@@ -96,6 +102,40 @@ export async function stolenCode(pkce: 'none' | PkceMethod, observer: Observer, 
     { from: 'photos app', to: 'id.example', label: 'The real app redeems the same code second', fields: tokenFields(appResult.tokenRequest?.body ?? steal) },
   ];
   return { messages, attackerTokens, attackerSub, attackerError, appResult, verifierTried };
+}
+
+export interface DowngradeRun {
+  readonly messages: readonly Message[];
+  readonly result: LoginResult;
+  /** Whose account the attacker's browser is signed in to at the photo app, if any. */
+  readonly attackerSignedInAs?: string;
+}
+
+/**
+ * RFC 9700 §4.8.2, the PKCE downgrade. The attacker starts a login of his own at the photo app,
+ * which uses S256, and keeps its authorization request — with his state and nonce — but removes
+ * code_challenge. He sends Alice that link. She signs in at id.example, so the code is hers and
+ * bound to no challenge; it reaches him (as in the stolen-code case), and he finishes HIS login
+ * with it. The app redeems it with his session's verifier. A modern provider refuses a verifier
+ * when no challenge was sent; a legacy one ignores it, and the attacker is signed in as Alice.
+ * state and nonce are no help: they are his own, from his own session.
+ */
+export async function pkceDowngrade(legacyProvider: boolean, random: RandomBytes = cryptoBytes): Promise<DowngradeRun> {
+  const w = await makeWorld({ checks: STRICT, random, honest: { legacyIgnoreVerifier: legacyProvider } });
+  const attackers = await w.client.begin('id.example');
+  const { code_challenge: _c, code_challenge_method: _m, ...stripped } = attackers.request;
+  void _c;
+  void _m;
+  const response = w.honest.authorize(stripped, ALICE.username, NOW);
+  const result = await w.client.callback(attackers.session, response.params, NOW + 3);
+  const messages: Message[] = [
+    { from: 'attacker', to: 'photos.example', label: 'The attacker starts a login of his own; the app keeps his state, nonce and verifier', fields: [['state', attackers.session.state], ['nonce', attackers.session.nonce], ['code_challenge', attackers.request.code_challenge ?? '']], attacker: true },
+    { from: 'attacker’s link', to: 'Alice’s browser → id.example', label: 'He sends Alice his authorization request with code_challenge removed', fields: requestFields(stripped), attacker: true },
+    { from: 'id.example', to: 'photos:// redirect', label: 'Alice signs in; her code, bound to no challenge, reaches the attacker', fields: responseFields(response), attacker: true },
+    { from: 'attacker’s browser', to: 'photos.example', label: 'He finishes his own login with Alice’s code', fields: Object.entries(response.params).map(([k, v]) => [k, String(v)] as [string, string]), attacker: true },
+    ...(result.tokenRequest ? [{ from: 'photos.example', to: 'id.example', label: 'The app redeems it with the verifier from the attacker’s session', fields: tokenFields(result.tokenRequest.body) }] : []),
+  ];
+  return { messages, result, attackerSignedInAs: result.ok ? result.sub : undefined };
 }
 
 // ── 03 Login CSRF and state ──────────────────────────────────────────────────
@@ -128,7 +168,7 @@ export async function loginCsrf(checkState: boolean, pkce: 'none' | PkceMethod, 
 
 // ── 04 ID token checks ───────────────────────────────────────────────────────
 
-export const ID_TOKEN_ATTACKS = ['genuine', 'forged-signature', 'alg-none', 'other-issuer', 'other-app', 'replayed', 'replayed-expired'] as const;
+export const ID_TOKEN_ATTACKS = ['genuine', 'forged-signature', 'alg-none', 'other-issuer', 'other-app', 'extra-audience', 'replayed', 'replayed-expired', 'numeric-sub'] as const;
 export type IdTokenAttack = (typeof ID_TOKEN_ATTACKS)[number];
 export const ATTACK_LABELS: Readonly<Record<IdTokenAttack, string>> = {
   genuine: 'Alice’s own token for this login (control)',
@@ -136,17 +176,32 @@ export const ATTACK_LABELS: Readonly<Record<IdTokenAttack, string>> = {
   'alg-none': 'Header says alg "none", no signature',
   'other-issuer': 'Signed by attacker.example, a provider the backend also accepts, with Alice’s sub',
   'other-app': 'A genuine id.example token for Alice, issued to the attacker’s quiz app',
+  'extra-audience': 'A genuine id.example token for Alice, issued to this app AND the quiz app',
   replayed: 'Alice’s genuine token from an earlier login, still unexpired',
   'replayed-expired': 'Alice’s genuine token from yesterday’s login, found in a log',
+  'numeric-sub': 'Signed by id.example, but sub is a number, not a string',
 };
 
-export interface IdTokenRow { readonly attack: IdTokenAttack; readonly token: string; readonly result: IdTokenResult; readonly acceptedAsAlice: boolean }
+/** How the backend finds the local account for a token: OIDC Core §5.7 says by the pair (iss, sub). */
+export type AccountKey = 'iss-sub' | 'sub';
+
+export interface IdTokenRow {
+  readonly attack: IdTokenAttack;
+  readonly token: string;
+  readonly result: IdTokenResult;
+  /** The local account the sender is signed in to, as `iss sub`, or undefined when refused. */
+  readonly account?: string;
+  readonly acceptedAsAlice: boolean;
+}
+
+/** Alice's account at the photo backend. */
+export const ALICE_ACCOUNT = `${HONEST} ${ALICE.sub}`;
 
 /**
  * A backend that signs users in from an ID token its app sends it. This login's nonce is fixed;
  * the attacker learns it by starting a login himself and relays it into the quiz app's request.
  */
-export async function idTokenAttacks(checks: IdTokenChecks): Promise<IdTokenRow[]> {
+export async function idTokenAttacks(checks: IdTokenChecks, accountKey: AccountKey = 'iss-sub'): Promise<IdTokenRow[]> {
   const w = await makeWorld({ checks: STRICT });
   const nonce = 'n-3c41b9e0';
   const good = { iss: HONEST, sub: ALICE.sub, aud: CLIENT_AT_HONEST, iat: NOW, exp: NOW + 300, nonce };
@@ -156,14 +211,18 @@ export async function idTokenAttacks(checks: IdTokenChecks): Promise<IdTokenRow[
     'alg-none': unsignedJws(good),
     'other-issuer': await signJws({ ...good, iss: ATTACKER }, w.keys.attacker),
     'other-app': await signJws({ ...good, aud: 'quiz-app' }, w.keys.honest),
+    'extra-audience': await signJws({ ...good, aud: [CLIENT_AT_HONEST, 'quiz-app'] }, w.keys.honest),
     replayed: await signJws({ ...good, iat: NOW - 120, exp: NOW + 180, nonce: 'n-older-login' }, w.keys.honest),
     'replayed-expired': await signJws({ ...good, iat: NOW - 86_400, exp: NOW - 86_100, nonce: 'n-yesterday' }, w.keys.honest),
+    'numeric-sub': await signJws({ ...good, sub: Number(ALICE.sub) }, w.keys.honest),
   };
   const keys = new Map<string, CryptoKey>([[HONEST, w.keys.honest.publicKey], [ATTACKER, w.keys.attacker.publicKey]]);
   const rows: IdTokenRow[] = [];
   for (const attack of ID_TOKEN_ATTACKS) {
     const result = await validateIdToken(tokens[attack], { issuer: HONEST, clientId: CLIENT_AT_HONEST, nonce, keys }, checks, NOW + 10);
-    rows.push({ attack, token: tokens[attack], result, acceptedAsAlice: result.accepted && result.claims?.sub === ALICE.sub });
+    // A sub-only backend files every provider's users in one namespace; (iss, sub) keeps them apart.
+    const account = result.accepted ? (accountKey === 'sub' ? `${HONEST} ${result.claims?.sub as string}` : `${result.claims?.iss as string} ${result.claims?.sub as string}`) : undefined;
+    rows.push({ attack, token: tokens[attack], result, account, acceptedAsAlice: account === ALICE_ACCOUNT });
   }
   return rows;
 }
@@ -190,6 +249,20 @@ export function codeDestination(uri: string): { resolved: string; reaches: 'phot
   return { resolved, reaches: 'attacker' };
 }
 
+/** The URL components, as a browser parses them, in which a requested URI differs from the registered one. */
+export function uriDifferences(registered: string, requested: string): string[] {
+  const a = new URL(registered);
+  const b = new URL(requested);
+  const out: string[] = [];
+  if (a.protocol !== b.protocol) out.push(`scheme: ${b.protocol.replace(':', '')}`);
+  if (b.username || b.password) out.push(`user info before @: ${b.username}`);
+  if (a.hostname !== b.hostname) out.push(`host: ${b.hostname}`);
+  if (a.port !== b.port) out.push(`port: ${b.port || '(default)'}`);
+  if (a.pathname !== b.pathname) out.push(`path: ${b.pathname}${/\/\.\.?\//.test(requested) ? ' (after resolving ../)' : ''}`);
+  if (a.search !== b.search) out.push(`query: ${b.search}`);
+  return out;
+}
+
 export function redirectMatrix(mode: RedirectMatch): RedirectRow[] {
   return REDIRECT_CANDIDATES.map(({ uri, why }) => {
     const accepted = redirectAllowed(mode, REDIRECT, uri);
@@ -208,6 +281,9 @@ export interface MixUpRun {
   /** The honest provider checked the PKCE verifier when the attacker redeemed, and it matched. */
   readonly honestPkceOk: boolean;
   readonly stolenRequest?: TokenRequest;
+  /** The issuer this login started with, and the iss the authorization response carried. */
+  readonly startedWith: string;
+  readonly responseIss?: string;
 }
 
 /**
@@ -230,7 +306,7 @@ export async function mixUp(checkIssParam: boolean, random: RandomBytes = crypto
       try {
         const stolen = await w.honest.token({ ...req, client_id: CLIENT_AT_HONEST }, now);
         honestPkceOk = true;
-        attackerHoldsAlice = w.honest.whoseToken(stolen.access_token) === ALICE.sub;
+        attackerHoldsAlice = w.honest.whoseToken(stolen.access_token, now) === ALICE.sub;
       } catch (error) {
         if (!(error instanceof OAuthError)) throw error;
       }
@@ -251,6 +327,6 @@ export async function mixUp(checkIssParam: boolean, random: RandomBytes = crypto
     ...(result.tokenRequest ? [{ from: 'photos.example', to: result.tokenRequest.to, label: `The client redeems the code at ${result.tokenRequest.to}`, fields: tokenFields(result.tokenRequest.body), attacker: result.tokenRequest.to === 'attacker.example' }] : []),
     ...(captured.req ? [{ from: 'attacker.example', to: 'id.example', label: 'attacker.example redeems the same code and verifier at id.example', fields: tokenFields({ ...captured.req, client_id: CLIENT_AT_HONEST }), attacker: true }] : []),
   ];
-  return { messages, result, attackerHoldsAlice, honestPkceOk, stolenRequest: captured.req };
+  return { messages, result, attackerHoldsAlice, honestPkceOk, stolenRequest: captured.req, startedWith: ATTACKER, responseIss: response.params.iss };
 }
 

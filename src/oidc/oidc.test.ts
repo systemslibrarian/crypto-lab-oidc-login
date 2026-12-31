@@ -4,9 +4,9 @@ import { b64urlDecode, b64urlEncode, fromUtf8, utf8 } from './b64url';
 import { challengeFor, pkceMatches, validVerifier } from './pkce';
 import { decodeJws, generateSigningKey, importPublicJwk, signJws, verifyEs256 } from './jws';
 import { OpenIdProvider, redirectAllowed } from './idp';
-import { ALL_ID_TOKEN_CHECKS } from './rp';
-import { ALICE, CLIENT_AT_HONEST, HONEST, MALLORY, NOW, REDIRECT } from './world';
-import { honestLogin, idTokenAttacks, loginCsrf, mixUp, redirectMatrix, stolenCode, type IdTokenAttack } from './scenarios';
+import { ALL_ID_TOKEN_CHECKS, STRICT, profileProblem } from './rp';
+import { ALICE, ATTACKER, CLIENT_AT_HONEST, HONEST, MALLORY, NOW, REDIRECT, makeWorld } from './world';
+import { ALICE_ACCOUNT, honestLogin, idTokenAttacks, loginCsrf, mixUp, pkceDowngrade, redirectMatrix, uriDifferences, stolenCode, type IdTokenAttack } from './scenarios';
 import { seededBytes } from '../testing/seeded';
 
 /** Independent SHA-256 and base64url (node:crypto), for the PKCE cross-check. */
@@ -103,7 +103,8 @@ describe('The provider and the client', () => {
     await expect(idp.token({ ...req, redirect_uri: `${REDIRECT}/x` }, NOW)).rejects.toThrow('redirect_uri differs');
     await expect(idp.token(req, NOW + 61)).rejects.toThrow('expired');
     const t = await idp.token(req, NOW + 1);
-    expect(idp.whoseToken(t.access_token)).toBe(ALICE.sub);
+    expect(idp.whoseToken(t.access_token, NOW + 1)).toBe(ALICE.sub);
+    expect(idp.whoseToken(t.access_token, NOW + 1 + 300)).toBeUndefined();
     await expect(idp.token(req, NOW + 2)).rejects.toThrow('already used');
     expect(() => idp.authorize({ response_type: 'code', client_id: CLIENT_AT_HONEST, redirect_uri: 'https://attacker.example/cb', scope: 'openid' }, ALICE.username, NOW)).toThrow('redirect_uri does not match');
   });
@@ -154,11 +155,81 @@ describe('The provider and the client', () => {
     };
     expect(await accepted([])).toEqual(['genuine']);
     expect(await accepted(['signature'])).toEqual(['genuine', 'forged-signature', 'alg-none']);
-    expect(await accepted(['iss'])).toEqual(['genuine', 'other-issuer']);
-    expect(await accepted(['aud'])).toEqual(['genuine', 'other-app']);
+    // Accounts keyed by (iss, sub): attacker.example's token opens ITS user's account, not Alice's.
+    expect(await accepted(['iss'])).toEqual(['genuine']);
+    expect(await accepted(['aud'])).toEqual(['genuine', 'other-app', 'extra-audience']);
     expect(await accepted(['nonce'])).toEqual(['genuine', 'replayed']);
     expect(await accepted(['exp'])).toEqual(['genuine']);
     expect(await accepted(['exp', 'nonce'])).toEqual(['genuine', 'replayed', 'replayed-expired']);
+    // The profile check is not a switch: a numeric sub is refused with every switch off.
+    expect(await accepted(['signature', 'iss', 'aud', 'exp', 'nonce'])).not.toContain('numeric-sub');
+  });
+
+  it('accounts: keyed by (iss, sub) a token from another provider opens a different account; keyed by sub alone it opens Alice’s', async () => {
+    const noIss = { ...ALL_ID_TOKEN_CHECKS, iss: false };
+    const pair = (await idTokenAttacks(noIss, 'iss-sub')).find((r) => r.attack === 'other-issuer')!;
+    expect(pair.result.accepted).toBe(true);
+    expect(pair.account).toBe(`${ATTACKER} ${ALICE.sub}`);
+    expect(pair.acceptedAsAlice).toBe(false);
+    const subOnly = (await idTokenAttacks(noIss, 'sub')).find((r) => r.attack === 'other-issuer')!;
+    expect(subOnly.account).toBe(ALICE_ACCOUNT);
+    expect(subOnly.acceptedAsAlice).toBe(true);
+  });
+
+  it('ID token profile: required claims and types are checked before anything else, and extra audiences are refused', async () => {
+    expect(profileProblem({ iss: HONEST, sub: ALICE.sub, aud: CLIENT_AT_HONEST, exp: NOW + 1, iat: NOW })).toBeUndefined();
+    expect(profileProblem({ iss: HONEST, sub: Number(ALICE.sub), aud: CLIENT_AT_HONEST, exp: NOW + 1, iat: NOW })).toContain('sub');
+    expect(profileProblem({ iss: HONEST, aud: CLIENT_AT_HONEST, exp: NOW + 1, iat: NOW })).toContain('sub');
+    expect(profileProblem({ iss: HONEST, sub: 'x'.repeat(256), aud: CLIENT_AT_HONEST, exp: NOW + 1, iat: NOW })).toContain('255');
+    expect(profileProblem({ iss: HONEST, sub: ALICE.sub, aud: [], exp: NOW + 1, iat: NOW })).toContain('aud');
+    expect(profileProblem({ iss: HONEST, sub: ALICE.sub, aud: CLIENT_AT_HONEST, exp: NOW + 1 })).toContain('iat');
+    expect(profileProblem({ iss: HONEST, sub: ALICE.sub, aud: CLIENT_AT_HONEST, exp: '9999999999', iat: NOW })).toContain('exp');
+    const rows = await idTokenAttacks(ALL_ID_TOKEN_CHECKS);
+    const numeric = rows.find((r) => r.attack === 'numeric-sub')!;
+    expect(numeric.result.reason).toContain('sub is missing or not a string');
+    expect(numeric.result.checks[0]).toMatchObject({ key: 'profile', enforced: true, ok: false });
+    expect(rows.find((r) => r.attack === 'extra-audience')!.result.reason).toContain('quiz-app, an audience this client does not trust');
+  });
+
+  it('the token endpoint: two redemptions of one code in flight together — exactly one gets tokens', async () => {
+    const k = await generateSigningKey('t');
+    const idp = new OpenIdProvider({ issuer: HONEST, redirectMatch: 'exact', issParam: true, requirePkce: false }, k, seededBytes(9));
+    idp.registerClient(CLIENT_AT_HONEST, REDIRECT);
+    idp.addUser(ALICE.username, ALICE.sub);
+    const verifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+    const { params } = idp.authorize({ response_type: 'code', client_id: CLIENT_AT_HONEST, redirect_uri: REDIRECT, scope: 'openid', code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', code_challenge_method: 'S256' }, ALICE.username, NOW);
+    const req = { grant_type: 'authorization_code' as const, code: params.code, client_id: CLIENT_AT_HONEST, redirect_uri: REDIRECT, code_verifier: verifier };
+    const results = await Promise.allSettled([idp.token(req, NOW + 1), idp.token(req, NOW + 1), idp.token(req, NOW + 1)]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    for (const r of results) if (r.status === 'rejected') expect(String(r.reason)).toContain('code already used');
+  });
+
+  it('the token endpoint: a code lives 60 seconds — valid at 59, expired at 60', async () => {
+    const k = await generateSigningKey('t');
+    const idp = new OpenIdProvider({ issuer: HONEST, redirectMatch: 'exact', issParam: true, requirePkce: false }, k, seededBytes(10));
+    idp.registerClient(CLIENT_AT_HONEST, REDIRECT);
+    idp.addUser(ALICE.username, ALICE.sub);
+    const code = (at: number) => idp.authorize({ response_type: 'code', client_id: CLIENT_AT_HONEST, redirect_uri: REDIRECT, scope: 'openid' }, ALICE.username, at).params.code;
+    const req = (c: string) => ({ grant_type: 'authorization_code' as const, code: c, client_id: CLIENT_AT_HONEST, redirect_uri: REDIRECT });
+    await expect(idp.token(req(code(NOW)), NOW + 59)).resolves.toBeTruthy();
+    await expect(idp.token(req(code(NOW)), NOW + 60)).rejects.toThrow('code expired');
+  });
+
+  it('PKCE downgrade (RFC 9700 §4.8.2): a modern provider refuses a verifier when no challenge was sent; a legacy one lets the attacker in', async () => {
+    const modern = await pkceDowngrade(false, seededBytes(11));
+    expect(modern.attackerSignedInAs).toBeUndefined();
+    expect(modern.result.reason).toContain('code_verifier sent, but the authorization request had no code_challenge');
+    expect(modern.result.tokenRequest!.body.code_verifier).toBeTruthy();
+    const legacy = await pkceDowngrade(true, seededBytes(11));
+    expect(legacy.attackerSignedInAs).toBe(ALICE.sub);
+  });
+
+  it('the callback refuses a response when this browser started no login, whatever the switches', async () => {
+    const w = await makeWorld({ checks: { ...STRICT, state: false, issParam: false, pkce: 'none', idToken: { signature: false, iss: false, aud: false, exp: false, nonce: false } }, random: seededBytes(12) });
+    const r = await w.client.callback(undefined, { code: 'anything', state: 'x', iss: HONEST }, NOW);
+    expect(r.ok).toBe(false);
+    expect(r.checks).toEqual([{ key: 'session', ok: false, enforced: true, text: 'this browser started no login' }]);
+    expect(r.tokenRequest).toBeUndefined();
   });
 
   it('redirect URI matching: exact accepts only the registered URI; prefix and origin rules deliver the code to the attacker', () => {
@@ -170,6 +241,14 @@ describe('The provider and the client', () => {
     expect(new URL('https://photos.example/callback/../redirect').pathname).toBe('/redirect');
     expect(new URL('https://photos.example@attacker.example/callback').host).toBe('attacker.example');
     for (const mode of ['exact', 'prefix', 'origin'] as const) expect(redirectAllowed(mode, REDIRECT, 'https://photos.example@attacker.example/callback')).toBe(false);
+  });
+
+  it('redirect URI differences are reported by URL component, as a browser parses them', () => {
+    expect(uriDifferences(REDIRECT, REDIRECT)).toEqual([]);
+    expect(uriDifferences(REDIRECT, 'https://photos.example/callback/../redirect?to=https://attacker.example/collect')).toEqual(['path: /redirect (after resolving ../)', 'query: ?to=https://attacker.example/collect']);
+    expect(uriDifferences(REDIRECT, 'https://photos.example@attacker.example/callback')).toEqual(['user info before @: photos.example', 'host: attacker.example']);
+    expect(uriDifferences(REDIRECT, 'https://attacker.example/callback')).toEqual(['host: attacker.example']);
+    expect(uriDifferences(REDIRECT, 'http://photos.example:8080/callback')).toEqual(['scheme: http', 'port: 8080']);
   });
 
   it('mix-up: without the iss check every client check passes and attacker.example redeems Alice’s code with the client’s own verifier', async () => {
