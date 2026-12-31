@@ -1,0 +1,141 @@
+{
+  "ranAt": "2026-12-31T09:54:05.489Z",
+  "baselineBundle": "282763067b4d6e1dac258eae65fced60",
+  "restoredBundleMatches": true,
+  "killed": 12,
+  "total": 12,
+  "records": [
+    {
+      "id": "M01",
+      "what": "S256 computed as plain: the challenge is the verifier itself",
+      "file": "src/oidc/pkce.ts",
+      "owner": "npx vitest run -t \"RFC 7636 Appendix B: the S256 challenge of the example verifier\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/oidc/oidc.test.ts > Encodings and PKCE (RFC 7636) > RFC 7636 Appendix B: the S256 challenge of the example verifier"
+    },
+    {
+      "id": "M02",
+      "what": "the token endpoint accepts any verifier that is present",
+      "file": "src/oidc/idp.ts",
+      "owner": "npx vitest run -t \"a stolen code: redeemed without PKCE\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/oidc/oidc.test.ts > The provider and the client > a stolen code: redeemed without PKCE, or with plain when the request leaks; refused for plain with responses only and for S256"
+    },
+    {
+      "id": "M03",
+      "what": "an authorization code can be redeemed twice",
+      "file": "src/oidc/idp.ts",
+      "owner": "npx vitest run -t \"the token endpoint: single use\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/oidc/oidc.test.ts > The provider and the client > the token endpoint: single use, bound to client and redirect URI, PKCE verified; a refused attempt leaves the code usable"
+    },
+    {
+      "id": "M04",
+      "what": "the client never refuses a mismatched state",
+      "file": "src/oidc/rp.ts",
+      "owner": "npx vitest run -t \"login CSRF: Alice is signed in as Mallory only when\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/oidc/oidc.test.ts > The provider and the client > login CSRF: Alice is signed in as Mallory only when the client checks none of state, PKCE and nonce"
+    },
+    {
+      "id": "M05",
+      "what": "the audience check accepts any audience",
+      "file": "src/oidc/rp.ts",
+      "owner": "npx vitest run -t \"ID token checks: with every check on only the genuine token is accepted\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/oidc/oidc.test.ts > The provider and the client > ID token checks: with every check on only the genuine token is accepted; each check stops its own attacks"
+    },
+    {
+      "id": "M06",
+      "what": "the client treats an alg \"none\" token as signed",
+      "file": "src/oidc/rp.ts",
+      "owner": "npx vitest run -t \"ID token checks: with every check on only the genuine token is accepted\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/oidc/oidc.test.ts > The provider and the client > ID token checks: with every check on only the genuine token is accepted; each check stops its own attacks"
+    },
+    {
+      "id": "M07",
+      "what": "the \"exact\" redirect rule compares prefixes (shown on the page)",
+      "file": "src/oidc/idp.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"redirect URI matching: exact accepts one URI\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:108:3 › displayed claims › redirect URI matching: exact accepts one URI; prefix and origin rules send the code where a URL parser says the browser goes (5.5s)"
+    },
+    {
+      "id": "M08",
+      "what": "the RFC 9207 check accepts any iss value",
+      "file": "src/oidc/rp.ts",
+      "owner": "npx vitest run -t \"mix-up: without the iss check\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/oidc/oidc.test.ts > The provider and the client > mix-up: without the iss check every client check passes and attacker.example redeems Alice’s code with the client’s own verifier"
+    },
+    {
+      "id": "M09",
+      "what": "the nonce check accepts any nonce (shown on the page)",
+      "file": "src/oidc/rp.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"login CSRF: Alice is signed in as Mallory only with state, PKCE and nonce all switched off\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:71:3 › displayed claims › login CSRF: Alice is signed in as Mallory only with state, PKCE and nonce all switched off (6.2s)"
+    },
+    {
+      "id": "M10",
+      "what": "negative-claim statement removed from the fixture (§4.1d bite, assertion 3)",
+      "file": "src/ui/mixupPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: every check passes\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:133:3 › displayed claims › the negative claim: every check passes, and attacker.example holds Alice’s token, redeemed with the client’s own verifier (5.6s)"
+    },
+    {
+      "id": "M11",
+      "what": "a check inside the fixture broken: the expiry check inverted (§4.1d bite, assertion 2)",
+      "file": "src/oidc/rp.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: every check passes\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:133:3 › displayed claims › the negative claim: every check passes, and attacker.example holds Alice’s token, redeemed with the client’s own verifier (5.6s)"
+    },
+    {
+      "id": "M12",
+      "what": "gate bite: muted text token darkened below 4.5:1",
+      "file": "src/style.css",
+      "owner": "npx playwright test --project=a11y --retries=0 -g \"dark theme$\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:24:3 › no WCAG A/AA violations in dark theme (1.7s)"
+    }
+  ]
+}

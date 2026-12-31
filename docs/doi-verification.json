@@ -1,0 +1,135 @@
+{
+  "checkedUtc": "2026-12-31",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex and its title matches the Master Catalog row where there is one. RFC 9207 and RFC 9700 are not in the catalog. The one entry without a DOI, OpenID Connect Core 1.0 (errata set 2, December 15, 2023), links to the OpenID Foundation's specification, whose title, date, authors and Section 3.1.3.7 items were checked there. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.17487/rfc6749",
+      "title": "The OAuth 2.0 Authorization Framework",
+      "authors": [
+        "D. Hardt"
+      ],
+      "year": 2012,
+      "openalexId": "W2112995928",
+      "venue": null,
+      "pages": "None-None",
+      "catalogId": "CL30828",
+      "catalogNote": "Title matches Master Catalog row CL30828 (“The OAuth 2.0 Authorization Framework”).",
+      "abstractNote": "Section-level notes were checked against the catalog's copy of the document.",
+      "citation": "Dick Hardt (ed.), “The OAuth 2.0 Authorization Framework,” RFC 6749, IETF, October 2012.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/rfc6749",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/rfc7636",
+      "title": "Proof Key for Code Exchange by OAuth Public Clients",
+      "authors": [
+        "J. Bradley",
+        "N. Agarwal"
+      ],
+      "year": 2015,
+      "openalexId": "W2257242910",
+      "venue": null,
+      "pages": "None-None",
+      "catalogId": "CL30823",
+      "catalogNote": "Title matches Master Catalog row CL30823 (“Proof Key for Code Exchange by OAuth Public Clients”).",
+      "abstractNote": "Section-level notes were checked against the catalog's copy of the document.",
+      "citation": "Nat Sakimura (ed.), John Bradley and Naveen Agarwal, “Proof Key for Code Exchange by OAuth Public Clients,” RFC 7636, IETF, September 2015.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/rfc7636",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/rfc7515",
+      "title": "JSON Web Signature (JWS)",
+      "authors": [
+        "Michael B. Jones",
+        "John Bradley",
+        "Nat Sakimura"
+      ],
+      "year": 2015,
+      "openalexId": "W2296718334",
+      "venue": null,
+      "pages": "None-None",
+      "catalogId": "CL27403",
+      "catalogNote": "Title matches Master Catalog row CL27403 (“JSON Web Signature (JWS)”).",
+      "abstractNote": "Section-level notes were checked against the catalog's copy of the document.",
+      "citation": "Michael B. Jones, John Bradley and Nat Sakimura, “JSON Web Signature (JWS),” RFC 7515, IETF, May 2015.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/rfc7515",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1145/2382196.2382238",
+      "title": "The devil is in the (implementation) details: an empirical analysis of OAuth SSO systems",
+      "authors": [
+        "San-Tsai Sun",
+        "Konstantin Beznosov"
+      ],
+      "year": 2012,
+      "openalexId": "W2133723082",
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "378-390",
+      "catalogId": "CL10450",
+      "catalogNote": "Title differs from Master Catalog row CL10450 (“The devil is in the (implementation) details”).",
+      "abstractNote": "Section-level notes were checked against the catalog's copy of the document.",
+      "citation": "San-Tsai Sun and Konstantin Beznosov, “The Devil is in the (Implementation) Details: An Empirical Analysis of OAuth SSO Systems,” Proceedings of the 2012 ACM Conference on Computer and Communications Security, 2012, pp. 378–390.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2382196.2382238",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1145/2976749.2978385",
+      "title": "A Comprehensive Formal Security Analysis of OAuth 2.0",
+      "authors": [
+        "Daniel Fett",
+        "Ralf Küsters",
+        "Guido Schmitz"
+      ],
+      "year": 2016,
+      "openalexId": "W2229250518",
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "1204-1215",
+      "catalogId": "CL10425",
+      "catalogNote": "Title matches Master Catalog row CL10425 (“A Comprehensive Formal Security Analysis of OAuth 2.0”).",
+      "abstractNote": "Section-level notes were checked against the catalog's copy of the document.",
+      "citation": "Daniel Fett, Ralf Küsters and Guido Schmitz, “A Comprehensive Formal Security Analysis of OAuth 2.0,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 1204–1215.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2976749.2978385",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/rfc9207",
+      "title": "OAuth 2.0 Authorization Server Issuer Identification",
+      "authors": [
+        "K. Meyer zu Selhausen",
+        "Daniel Fett"
+      ],
+      "year": 2022,
+      "openalexId": "W4220811499",
+      "venue": null,
+      "pages": "None-None",
+      "catalogId": null,
+      "catalogNote": "Not in the Master Catalog; the DOI and title were checked in OpenAlex only.",
+      "abstractNote": "Section-level notes for RFC 9700 and RFC 9207 were checked against the RFC Editor's text.",
+      "citation": "Karsten Meyer zu Selhausen and Daniel Fett, “OAuth 2.0 Authorization Server Issuer Identification,” RFC 9207, IETF, March 2022.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/rfc9207",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/rfc9700",
+      "title": "Best Current Practice for OAuth 2.0 Security",
+      "authors": [
+        "Torsten Lodderstedt",
+        "John Bradley",
+        "Andrey Labunets",
+        "Daniel Fett"
+      ],
+      "year": 2025,
+      "openalexId": "W4406973876",
+      "venue": null,
+      "pages": "None-None",
+      "catalogId": null,
+      "catalogNote": "Not in the Master Catalog; the DOI and title were checked in OpenAlex only.",
+      "abstractNote": "Section-level notes for RFC 9700 and RFC 9207 were checked against the RFC Editor's text.",
+      "citation": "Torsten Lodderstedt, John Bradley, Andrey Labunets and Daniel Fett, “Best Current Practice for OAuth 2.0 Security,” RFC 9700 (BCP 240), IETF, January 2025.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/rfc9700",
+      "checkedUtc": "2026-12-31"
+    }
+  ]
+}

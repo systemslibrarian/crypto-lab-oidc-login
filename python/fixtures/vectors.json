@@ -1,0 +1,215 @@
+{
+ "about": "Shared browser/Python fixtures: the login each byte string draws. src/challenge/fixtures.test.ts and python/tests/test_kit.py both check every case.",
+ "cases": [
+  {
+   "exercise": "no-pkce",
+   "bytes": "44c868215027cca2fcf8907179a2b01ddcdd9fbe3ccfc3c78034fe5f1fba4c3a7b20b8a1b7a5de0f06bb216638eb21f75ce113960f42659fd4dd7e449af87323f6d4828246fe810d5a9c333af98b264f2f53d77df848a28a82070ccf8df485cd8df385d69355858b70bcc737db45943f2995feea917bc64bc845e8be80c804a7",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "RMhoIVAnzKL8-JBxeaKwHQ",
+    "nonce": "3N2fvjzPw8eANP5fH7pMOg"
+   },
+   "response": {
+    "code": "eyC4obel3g8GuyFmOOsh91zhE5YPQmWf1N1-RJr4cyM",
+    "state": "RMhoIVAnzKL8-JBxeaKwHQ"
+   }
+  },
+  {
+   "exercise": "no-pkce",
+   "bytes": "447adeac36fe30f0a4740d0f39ed1b18ebe3dfcd9aa88b15c0e628696033ad65ace8b44f1eb24ece5655cdb85b31398b8be418f8bd449889381929f3a71fa7201d3e5b0aa0ac14806b07cb7daf8a55ca86cfab36765ce46915de800df8717ae2769311a842887d16b230e2dd462c1a9d52bb31e7036b6d1956e1459d9dbe7a04",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "RHrerDb-MPCkdA0POe0bGA",
+    "nonce": "6-PfzZqoixXA5ihpYDOtZQ"
+   },
+   "response": {
+    "code": "rOi0Tx6yTs5WVc24WzE5i4vkGPi9RJiJOBkp86cfpyA",
+    "state": "RHrerDb-MPCkdA0POe0bGA"
+   }
+  },
+  {
+   "exercise": "no-pkce",
+   "bytes": "7e3de8dba422fd088a178bcde5545d97b2e830684b2b3eb88f623281f1613900996b36396c42da8cc95f0eee901487c7105e561bdb8b74212b6267e441a086429664f81c3d052bb218e9524ac84f3645533924a666b8a6364868495befe70c666cc28c5d4fb60ee632863152263d0e63231534482c70acd6a2e4942ceaafdeac",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "fj3o26Qi_QiKF4vN5VRdlw",
+    "nonce": "sugwaEsrPriPYjKB8WE5AA"
+   },
+   "response": {
+    "code": "mWs2OWxC2ozJXw7ukBSHxxBeVhvbi3QhK2Jn5EGghkI",
+    "state": "fj3o26Qi_QiKF4vN5VRdlw"
+   }
+  },
+  {
+   "exercise": "plain-responses",
+   "bytes": "80c2a747d3e490e3e5fd9e14e4591267e4a4ec762fb5dd0af203eaacfb874f2857433a4097cf4ad285f7731188baa09103086f0fb9fddbcd71ab9d147c293770b8408754f3a4dfff6c2a4f858128ff160086c6fb1e9ce184e9575f70ed8d2d3f1bba31d61dacc4dc70b327a9fae8be74d1e8b1a2ba602a877c0e0808196891d0",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "gMKnR9PkkOPl_Z4U5FkSZw",
+    "nonce": "5KTsdi-13QryA-qs-4dPKA",
+    "code_challenge": "V0M6QJfPStKF93MRiLqgkQMIbw-5_dvNcaudFHwpN3A",
+    "code_challenge_method": "plain"
+   },
+   "response": {
+    "code": "uECHVPOk3_9sKk-FgSj_FgCGxvsenOGE6VdfcO2NLT8",
+    "state": "gMKnR9PkkOPl_Z4U5FkSZw"
+   }
+  },
+  {
+   "exercise": "plain-responses",
+   "bytes": "ce171258743ec207f21d959d31c269c889941d01d900e980d6ae3bc0fdff54014d00d107cece3fc84f07cfabfa6b1132f385e5a3cf5aba473342ca4b8a0af961bb3ad0ae2fd690a66316f55db28c441d02dd151e8023a69b8356169bf806ed5ac3d21dffffb854c2352beb64bc69e0eb6c18b3235692d385bd4d65ee56063a51",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "zhcSWHQ-wgfyHZWdMcJpyA",
+    "nonce": "iZQdAdkA6YDWrjvA_f9UAQ",
+    "code_challenge": "TQDRB87OP8hPB8-r-msRMvOF5aPPWrpHM0LKS4oK-WE",
+    "code_challenge_method": "plain"
+   },
+   "response": {
+    "code": "uzrQri_WkKZjFvVdsoxEHQLdFR6AI6abg1YWm_gG7Vo",
+    "state": "zhcSWHQ-wgfyHZWdMcJpyA"
+   }
+  },
+  {
+   "exercise": "plain-responses",
+   "bytes": "6c03beb76cba35077d9e8fc22e4d87ba05265b7e4c8cf119cdc2d5574ed9f8cbbce2531813f64dfbada8129cab2d9d8eb0a6086043281bf2839f559274dd245d6dea375f4e7283a2c56a34fd5b051f1beac78e1671060c92107bafd2c99b4bc8da6b39a5f5cc38f8a062681837ca0c4513bc57d3ee1c1f4b0b2e2098c2ebe5b5",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "bAO-t2y6NQd9no_CLk2Hug",
+    "nonce": "BSZbfkyM8RnNwtVXTtn4yw",
+    "code_challenge": "vOJTGBP2TfutqBKcqy2djrCmCGBDKBvyg59VknTdJF0",
+    "code_challenge_method": "plain"
+   },
+   "response": {
+    "code": "beo3X05yg6LFajT9WwUfG-rHjhZxBgySEHuv0smbS8g",
+    "state": "bAO-t2y6NQd9no_CLk2Hug"
+   }
+  },
+  {
+   "exercise": "plain-requests",
+   "bytes": "a9a77b8ff84a0d498a2cb8884c75051875f8df59c0ae96d0918ba7aed2229549e962b74bdc0b9228120f5d47a45f986791d01f691bf12fba6676baa4084a9b9c57fdf354ce6924cf7a8d5d7bdb20b0d5a36952e409f9cdd25a25ca696ec776760ea1935f21e8ad5468bb454d48c5023cc301d0fc79914afeefb0e1137d3a0ec6",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "qad7j_hKDUmKLLiITHUFGA",
+    "nonce": "dfjfWcCultCRi6eu0iKVSQ",
+    "code_challenge": "6WK3S9wLkigSD11HpF-YZ5HQH2kb8S-6Zna6pAhKm5w",
+    "code_challenge_method": "plain"
+   },
+   "response": {
+    "code": "V_3zVM5pJM96jV172yCw1aNpUuQJ-c3SWiXKaW7HdnY",
+    "state": "qad7j_hKDUmKLLiITHUFGA"
+   }
+  },
+  {
+   "exercise": "plain-requests",
+   "bytes": "185742b247cf0bc89a96a3298cd5f284fef0ba5814bc24122248a476078213b4648d745e9a605706690d0063ddf5ab01b8f7995f93591b4a70bd36b2b53c5c5370396735bac55d10896da661a34eacc4d7013295100417a2b3551d943b25eb3b4e1e5b2ac5480fd741be41f21d1f39db6e2ec4085409e14fa101f4036552355b",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "GFdCskfPC8ialqMpjNXyhA",
+    "nonce": "_vC6WBS8JBIiSKR2B4ITtA",
+    "code_challenge": "ZI10XppgVwZpDQBj3fWrAbj3mV-TWRtKcL02srU8XFM",
+    "code_challenge_method": "plain"
+   },
+   "response": {
+    "code": "cDlnNbrFXRCJbaZho06sxNcBMpUQBBeis1UdlDsl6zs",
+    "state": "GFdCskfPC8ialqMpjNXyhA"
+   }
+  },
+  {
+   "exercise": "plain-requests",
+   "bytes": "1cc1e34b4d3d04fc80caa6b80d30fa8948bfca60097ade26fd650332afd06018deccbb4c0c9d262c2c4e3c2bb8d5343b8f8aa4fa1c214fcf8e510070352d94efe6a62d10cbdaf9ebf52aa14cd3e832f7497a5a2282354482457498b18d5990899989c71eccb3176b61069321ebe860a1d56ca3d1ff67c72e1890f07722cf7f56",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "HMHjS009BPyAyqa4DTD6iQ",
+    "nonce": "SL_KYAl63ib9ZQMyr9BgGA",
+    "code_challenge": "3sy7TAydJiwsTjwruNU0O4-KpPocIU_PjlEAcDUtlO8",
+    "code_challenge_method": "plain"
+   },
+   "response": {
+    "code": "5qYtEMva-ev1KqFM0-gy90l6WiKCNUSCRXSYsY1ZkIk",
+    "state": "HMHjS009BPyAyqa4DTD6iQ"
+   }
+  },
+  {
+   "exercise": "s256-requests",
+   "bytes": "1753f96a71bf7ce586f23e71b2eab121533d57bbacf87af83ebbaf55f67061f265a68c282f47960b47e747193c3b20fe37c3ad3fe84bdae644daac2670c568dc5c0365185559c953c2f7889b32bc9c1bdfb3aa9c4b4a7d8dc51c462a8ab1f6b1a0e92f535b3cb5e6785a6df53b4a902c5d6835c78f1315c8efc59534629b2e7f",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "F1P5anG_fOWG8j5xsuqxIQ",
+    "nonce": "Uz1Xu6z4evg-u69V9nBh8g",
+    "code_challenge": "Yh_wD2OwvxZudejoNFAfH9L21rf-inKHaTUN8JtHdDA",
+    "code_challenge_method": "S256"
+   },
+   "response": {
+    "code": "XANlGFVZyVPC94ibMrycG9-zqpxLSn2NxRxGKoqx9rE",
+    "state": "F1P5anG_fOWG8j5xsuqxIQ"
+   }
+  },
+  {
+   "exercise": "s256-requests",
+   "bytes": "cff151c726084597682cd7a9cd06e70dcdbd5d2e53e562ab1bf0a97b5ddc15ccf1371f43a0a5a919f3a752e52d0899b98bf271a31fe2e7a24a7990d0043c42d7a740bc6df82861571301b0faea98c70393efdc250b2a83cf1b1272ac5d6fe095875c4f1e16a567b202e21219ae398d882d8d69582f2985625486a862d6f58b07",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "z_FRxyYIRZdoLNepzQbnDQ",
+    "nonce": "zb1dLlPlYqsb8Kl7XdwVzA",
+    "code_challenge": "uXT12tfrxuKTqGu1WhQexWl2xU6EvysrPo29cX5B2Xo",
+    "code_challenge_method": "S256"
+   },
+   "response": {
+    "code": "p0C8bfgoYVcTAbD66pjHA5Pv3CULKoPPGxJyrF1v4JU",
+    "state": "z_FRxyYIRZdoLNepzQbnDQ"
+   }
+  },
+  {
+   "exercise": "s256-requests",
+   "bytes": "d3e15782381d7a4f9b4eb7d529a44ea1adc857230df7e81e771cc6bdff2e2e112fae07d1e3273130c94492da10d6d081fc115d5575d077bc997c708ad5f74d337fe1809da4258f1b4c09c7d7cce62a58d936b29d3bb7549f68cd978444834a00c874653aae6567abf9acb1c5670e84c74ebe91ba6a3f278663aa0d80c46f1540",
+   "request": {
+    "response_type": "code",
+    "client_id": "photos-app",
+    "redirect_uri": "https://photos.example/callback",
+    "scope": "openid",
+    "state": "0-FXgjgdek-bTrfVKaROoQ",
+    "nonce": "rchXIw336B53HMa9_y4uEQ",
+    "code_challenge": "T8cdiNv8ZrUUitRE2RMEb2PnONPoPd5SCk7h-y7ByWI",
+    "code_challenge_method": "S256"
+   },
+   "response": {
+    "code": "f-GAnaQljxtMCcfXzOYqWNk2sp07t1SfaM2XhESDSgA",
+    "state": "0-FXgjgdek-bTrfVKaROoQ"
+   }
+  }
+ ]
+}

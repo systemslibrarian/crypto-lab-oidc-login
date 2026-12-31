@@ -1,0 +1,7 @@
+[
+  { "id": "jwt-forge", "title": "JWT Forge" },
+  { "id": "webauthn", "title": "WebAuthn" },
+  { "id": "tls-handshake", "title": "TLS Handshake" },
+  { "id": "pki-chain", "title": "PKI Chain" },
+  { "id": "kerberos", "title": "Kerberos v5" }
+]
